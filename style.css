@@ -1038,18 +1038,44 @@ button:hover {
 
 /* Cards / Carousel */
 .cards-rail-wrap {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-bottom: 14px;
 }
 
 .rail-btn {
-  width: 36px;
-  height: 92px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  font-size: 1.3rem;
-  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(18, 20, 27, 0.88);
+  border: 1px solid rgba(234, 217, 183, 0.4);
+  color: #ead9b7;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.rail-btn:hover {
+  background: rgba(30, 34, 46, 0.96);
+  border-color: rgba(234, 217, 183, 0.85);
+  transform: translateY(-50%) scale(1.06);
+}
+#carouselPrev {
+  left: -14px;
+}
+
+#carouselNext {
+  right: -14px;
 }
 
 .cards-rail {
