@@ -143,6 +143,12 @@ function getChampionPortraitUrl(name) {
   return `${DDRAGON_BASE}/cdn/${ddragonVersion}/img/champion/${encodeURIComponent(id)}.png`;
 }
 
+function getChampionSplashUrl(name) {
+  const id = resolveChampionId(name);
+  if (!id) return "";
+  return `${DDRAGON_BASE}/cdn/img/champion/loading/${encodeURIComponent(id)}_0.jpg`;
+}
+
 function getItemIconUrl(itemId) {
   return `${DDRAGON_BASE}/cdn/${ddragonVersion}/img/item/${itemId}.png`;
 }
@@ -193,12 +199,11 @@ async function initDDragon() {
       if (patchEl) patchEl.textContent = `Patch ${ddragonVersion.split(".").slice(0, 2).join(".")}`;
     }
 
-    await initRunesReforged(); // <--- ADICIONA ESTA LINHA
+    await initRunesReforged();
 
     const cRes = await fetch(`${DDRAGON_BASE}/cdn/${ddragonVersion}/data/en_US/champion.json`);
     if (!cRes.ok) return;
     const cJson = await cRes.json();
-    // ... resto igual
     const map = new Map();
     Object.values(cJson.data || {}).forEach((champ) => {
       map.set(normalizeChampKey(champ.name), champ.id);
@@ -234,7 +239,6 @@ async function syncHistoryFromJson() {
       const mId = String(item.matchId || "").trim().toLowerCase();
       if (mId && byMatchId.has(mId)) {
         const cur = byMatchId.get(mId);
-        // Se a partida antiga não tinha timeline e o JSON novo tem, atualiza
         if (!cur.laning && item.laning) {
           Object.assign(cur, item);
           changed++;
@@ -251,11 +255,9 @@ async function syncHistoryFromJson() {
       saveData();
       renderAll();
     }
-  } catch {
-    // Se abrir direto como file:// sem servidor local, ignora
-  }
+  } catch {}
 }
-// Re-sincroniza o history.json a cada 1 hora (3600000 ms)
+
 setInterval(() => {
   syncHistoryFromJson();
 }, 60 * 60 * 1000);
@@ -583,7 +585,6 @@ function renderMatchVisualizer(h) {
     : ["SummonerFlash", "SummonerDot"];
   const laning = h.laning || null;
 
-  // Build Path HTML
   let bpHtml = `<span class="setup-text">Sem dados de build path. Rode <code>fetch_kassadin.py</code> para puxar da Riot API.</span>`;
   if (buildPath.length > 0) {
     bpHtml = buildPath
@@ -597,7 +598,6 @@ function renderMatchVisualizer(h) {
       .join("");
   }
 
-  // Skill Order Matrix (1–12)
   const keys = ["Q", "W", "E", "R"];
   const spellFile = { Q: "NullLance", W: "NetherBlade", E: "ForcePulse", R: "RiftWalk" };
   let skillMatrixHtml = `<span class="setup-text">Sem ordem de skills registrada.</span>`;
@@ -617,7 +617,6 @@ function renderMatchVisualizer(h) {
     `;
   }
 
-  // Laning Phase (@15m)
   let laningHtml = `<span class="setup-text">Sem estatísticas @15m para esta partida.</span>`;
   if (laning && typeof laning.goldDiff === "number") {
     const meDmg = laning.meDmg || 0;
@@ -997,15 +996,20 @@ function renderMatchups() {
   matchupsCarousel.innerHTML = filtered
     .map((m) => {
       const stats = getMatchupStats(m.champion);
+      const splash = getChampionSplashUrl(m.champion);
+      const wrText = stats.total > 0 ? `${stats.wins}V · ${stats.losses}D (${stats.winrate}% WR)` : "Sem jogos no histórico";
       return `
-        <button type="button" class="champ-card ${m.id === selectedMatchupId ? "active" : ""}" data-action="select" data-id="${escapeHtml(m.id)}">
-          <div class="champ-card-top">
-            ${renderPortrait(m.champion)}
-            ${renderDifficultyPill(m.difficulty)}
-          </div>
-          <div>
-            <div class="champ-card-name">${escapeHtml(m.champion)}</div>
-            <div class="champ-card-meta">${stats.total > 0 ? `${stats.wins}V/${stats.losses}D · ${stats.winrate}%` : "Sem jogos"}</div>
+        <button type="button" class="hero-slide ${m.id === selectedMatchupId ? "active" : ""}" data-action="select" data-id="${escapeHtml(m.id)}">
+          <img class="hero-slide-bg" src="${escapeHtml(splash)}" alt="${escapeHtml(m.champion)}" loading="lazy" />
+          <div class="hero-slide-overlay"></div>
+          <div class="hero-slide-content">
+            <div class="hero-slide-kicker">
+              ${renderDifficultyPill(m.difficulty)}
+              <span>${escapeHtml(wrText)}</span>
+            </div>
+            <div class="hero-slide-title">${escapeHtml(m.champion)}</div>
+            <div class="hero-slide-sub">${escapeHtml(m.setup || "Clique para ver dicas, melhores runas e itens")}</div>
+            <span class="hero-slide-cta">Ver runas, dicas & itens →</span>
           </div>
         </button>
       `;
@@ -1191,6 +1195,17 @@ function openEditMatchup(id) {
   matchupModal.classList.add("open");
 }
 
+function openEditNote(id) {
+  const n = data.notes.find((x) => x.id === id);
+  if (!n) return;
+  document.getElementById("noteModalTitle").textContent = "Editar nota";
+  document.getElementById("noteId").value = n.id;
+  document.getElementById("noteTitleInput").value = n.title;
+  document.getElementById("noteCategoryInput").value = n.category;
+  document.getElementById("noteBodyInput").value = n.body;
+  noteModal.classList.add("open");
+}
+
 function deleteMatchup(id) {
   if (!confirm("Excluir esta matchup?")) return;
   data.matchups = data.matchups.filter((x) => x.id !== id);
@@ -1203,11 +1218,11 @@ function deleteMatchup(id) {
 let runesReforged = [];
 let rbState = {
   id: null,
-  primaryTreeId: 8100, // Dominação
+  primaryTreeId: 8100,
   primarySelections: [8112, 8143, 8138, 8106],
-  secondaryTreeId: 8400, // Determinação
-  secondarySelections: [8473, 8444], // máx 2
-  shards: [0, 0, 0] // índice por linha (0, 1 ou 2)
+  secondaryTreeId: 8400,
+  secondarySelections: [8473, 8444],
+  shards: [0, 0, 0]
 };
 
 const SHARD_ROWS = [
@@ -1249,14 +1264,12 @@ function renderRuneBuilder() {
   const pTree = getRuneTreeById(rbState.primaryTreeId);
   const sTree = getRuneTreeById(rbState.secondaryTreeId);
 
-  // Tabs da árvore primária
   pTabs.innerHTML = runesReforged.map((t) => `
     <button type="button" class="rb-tree-btn ${t.id === pTree.id ? "active" : ""}" data-rb-ptree="${t.id}" title="${escapeHtml(t.name)}">
       <img src="${DDRAGON_BASE}/cdn/img/${t.icon}" alt="${escapeHtml(t.name)}" />
     </button>
   `).join("");
 
-  // Linhas da primária (Keystone + 3 menores)
   pRows.innerHTML = pTree.slots.map((slot, rowIdx) => `
     <div class="rb-row">
       ${slot.runes.map((r) => {
@@ -1271,14 +1284,12 @@ function renderRuneBuilder() {
     </div>
   `).join("");
 
-  // Tabs da secundária (exclui a árvore primária)
   sTabs.innerHTML = runesReforged.filter((t) => t.id !== pTree.id).map((t) => `
     <button type="button" class="rb-tree-btn ${t.id === sTree.id ? "active" : ""}" data-rb-stree="${t.id}" title="${escapeHtml(t.name)}">
       <img src="${DDRAGON_BASE}/cdn/img/${t.icon}" alt="${escapeHtml(t.name)}" />
     </button>
   `).join("");
 
-  // Linhas da secundária (apenas as 3 linhas menores, sem keystone)
   sRows.innerHTML = sTree.slots.slice(1).map((slot, rowIdx) => `
     <div class="rb-row">
       ${slot.runes.map((r) => {
@@ -1293,7 +1304,6 @@ function renderRuneBuilder() {
     </div>
   `).join("");
 
-  // Fragmentos de atributo
   shRows.innerHTML = SHARD_ROWS.map((row, rowIdx) => `
     <div class="rb-row">
       ${row.map((sh, colIdx) => `
@@ -1304,7 +1314,6 @@ function renderRuneBuilder() {
   `).join("");
 }
 
-// Cliques dentro do seletor visual
 document.getElementById("runeModal").addEventListener("click", (e) => {
   const pTreeBtn = e.target.closest("[data-rb-ptree]");
   if (pTreeBtn) {
@@ -1355,11 +1364,9 @@ document.getElementById("runeModal").addEventListener("click", (e) => {
     const sTree = getRuneTreeById(rbState.secondaryTreeId);
     const rowIds = sTree.slots[rowIdx + 1].runes.map((r) => r.id);
 
-    // Se já está selecionada, remove
     if (rbState.secondarySelections.includes(id)) {
       rbState.secondarySelections = rbState.secondarySelections.filter((x) => x !== id);
     } else {
-      // Remove outra runa da mesma linha, se houver
       rbState.secondarySelections = rbState.secondarySelections.filter((x) => !rowIds.includes(x));
       if (rbState.secondarySelections.length >= 2) rbState.secondarySelections.shift();
       rbState.secondarySelections.push(id);
@@ -1376,7 +1383,6 @@ document.getElementById("runeModal").addEventListener("click", (e) => {
   }
 });
 
-// Substitui a função openEditRune existente
 function openEditRune(id) {
   const r = runePresets.find((x) => x.id === id);
   if (!r) return;
@@ -1392,7 +1398,6 @@ function openEditRune(id) {
   runeModal.classList.add("open");
 }
 
-// Substitui o submit do #runeForm existente
 document.getElementById("runeForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const id = document.getElementById("runeEditId").value;
@@ -1418,7 +1423,6 @@ document.getElementById("runeForm").addEventListener("submit", (e) => {
   runeModal.classList.remove("open");
   renderRunes();
 });
-
 
 function deleteNote(id) {
   if (!confirm("Excluir esta nota?")) return;
@@ -1519,8 +1523,6 @@ document.getElementById("toggleBuildTesterBtn").addEventListener("click", (e) =>
   });
 });
 
-
-
 document.getElementById("accountsBtn").addEventListener("click", () => {
   const [a1, a2, a3] = data.accounts.list;
   document.getElementById("acc1NickInput").value = a1?.nick || "";
@@ -1583,11 +1585,11 @@ document.getElementById("viewCarouselBtn").addEventListener("click", (e) => {
 });
 
 document.getElementById("carouselPrev").addEventListener("click", () => {
-  matchupsCarousel.scrollBy({ left: -300, behavior: "smooth" });
+  matchupsCarousel.scrollBy({ left: -274, behavior: "smooth" });
 });
 
 document.getElementById("carouselNext").addEventListener("click", () => {
-  matchupsCarousel.scrollBy({ left: 300, behavior: "smooth" });
+  matchupsCarousel.scrollBy({ left: 274, behavior: "smooth" });
 });
 
 document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -1724,11 +1726,6 @@ document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeAllModals();
 });
-function getChampionSplashUrl(name) {
-  const id = resolveChampionId(name);
-  if (!id) return "";
-  return `${DDRAGON_BASE}/cdn/img/champion/loading/${encodeURIComponent(id)}_0.jpg`;
-}
 
 renderAll();
 initDDragon();
