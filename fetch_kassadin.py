@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -45,10 +46,21 @@ SUMMONER_NAMES = {
 SKILL_SLOT_MAP = {1: "Q", 2: "W", 3: "E", 4: "R"}
 
 
-def riot_get(url: str):
+def riot_get(url: str, retries: int = 3):
     req = urllib.request.Request(url, headers={"X-Riot-Token": API_KEY})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < retries - 1:
+                retry_after = float(e.headers.get("Retry-After", "2"))
+                time.sleep(max(retry_after, 1.5))
+                continue
+            if e.code >= 500 and attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
 
 
 def get_puuid(game_name: str, tag_line: str, routing: str) -> str:
@@ -121,7 +133,6 @@ def extract_timeline_details(timeline: dict, my_pid: int, opp_pid: int | None):
     skill_order = []
     laning = {}
 
-    # Track item purchases & skill level-ups
     for frame in frames:
         for ev in frame.get("events", []):
             ev_type = ev.get("type")
@@ -134,14 +145,12 @@ def extract_timeline_details(timeline: dict, my_pid: int, opp_pid: int | None):
                         skill_order.append(SKILL_SLOT_MAP[slot])
                 elif ev_type == "ITEM_PURCHASED":
                     item_id = ev.get("itemId")
-                    if item_id and item_id not in (2003, 2055, 3340, 3363, 3364):  # ignora poções/wards
+                    if item_id and item_id not in (2003, 2055, 3340, 3363, 3364):
                         build_path.append({"id": item_id, "min": ts_min})
 
-    # Compacta build path (mantém até 12 compras mais relevantes)
     if len(build_path) > 12:
         build_path = build_path[-12:]
 
-    # Stats aos 15 minutos (ou último frame disponível antes disso)
     idx_15 = min(15, len(frames) - 1) if frames else -1
     if idx_15 >= 0:
         pf = frames[idx_15].get("participantFrames", {})
@@ -183,7 +192,11 @@ def load_existing() -> list:
 
 def main():
     existing = load_existing()
-    seen_ids = {item.get("matchId") for item in existing if item.get("matchId")}
+    seen_ids = {
+        str(item.get("matchId")).strip().lower()
+        for item in existing
+        if item.get("matchId")
+    }
     new_entries = []
 
     for acc in ACCOUNTS:
@@ -197,9 +210,10 @@ def main():
             continue
 
         for match_id in match_ids:
-            if match_id in seen_ids:
+            norm_id = str(match_id).strip().lower()
+            if norm_id in seen_ids:
                 continue
-            time.sleep(0.2)
+            time.sleep(0.25)
             try:
                 match = get_match(match_id, acc["routing"])
             except Exception as e:
@@ -219,7 +233,7 @@ def main():
 
             build_path, skill_order, laning = [], [], {}
             try:
-                time.sleep(0.2)
+                time.sleep(0.25)
                 timeline = get_timeline(match_id, acc["routing"])
                 build_path, skill_order, laning = extract_timeline_details(timeline, my_pid, opp_pid)
             except Exception as e:
@@ -262,7 +276,7 @@ def main():
                 "laning": laning,
             }
             new_entries.append(entry)
-            seen_ids.add(match_id)
+            seen_ids.add(norm_id)
 
     merged = existing + new_entries
     merged.sort(key=lambda x: x.get("timestamp", 0), reverse=True)
