@@ -57,9 +57,9 @@ html, body {
 .shell {
   position: relative;
   z-index: 1;
-  max-width: 1180px;
+  width: min(1560px, 96vw);
   margin: 0 auto;
-  padding: 28px 20px 64px;
+  padding: 20px 0 64px;
 }
 
 .hidden {
@@ -1968,9 +1968,9 @@ button:hover {
 }
 
 .hero-slide {
-  flex: 0 0 260px; /* largura fixa vertical */
-  aspect-ratio: 9 / 16; /* proporção exata do print */
-  max-height: 460px;
+  flex: 0 0 300px; /* largura fixa vertical mais aproximada */
+  aspect-ratio: 9 / 15;
+  max-height: 500px;
   scroll-snap-align: start;
   position: relative;
   overflow: hidden;
@@ -2203,4 +2203,176 @@ button:hover {
 .matchup-detail button {
   font-size: 0.95rem;
   padding: 8px 16px;
+}
+
+/* =========================================================
+   TELA DEDICADA DA MATCHUP (página inteira por campeão)
+   ========================================================= */
+.detail-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mp-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(234, 217, 183, 0.3);
+  background: var(--surface);
+  min-height: 220px;
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.mp-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0.42;
+}
+
+.mp-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 12, 16, 0.94) 0%,
+    rgba(11, 12, 16, 0.72) 55%,
+    rgba(11, 12, 16, 0.45) 100%
+  );
+}
+
+.mp-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.mp-portrait {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  border: 2px solid rgba(234, 217, 183, 0.55);
+  overflow: hidden;
+  background: var(--surface-elev);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.mp-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mp-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #ead9b7;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.mp-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.mp-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px;
+}
+
+.mp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+}
+
+.mp-card-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ead9b7;
+  margin-bottom: 14px;
+}
+
+.mp-setup-text {
+  font-size: 1.08rem;
+  color: #fff;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.mp-notes-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mp-notes-list li {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  border-left: 3px solid #ead9b7;
+  border-radius: 9px;
+  padding: 13px 16px;
+  font-size: 1.06rem;
+  line-height: 1.55;
+  color: #f3f4f6;
+}
+
+.mp-history-mini {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mp-hist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 860px) {
+  .mp-grid {
+    grid-template-columns: 1fr;
+  }
+  .mp-hero-content {
+    padding: 22px 20px;
+  }
+  .mp-title {
+    font-size: 1.7rem;
+  }
 }

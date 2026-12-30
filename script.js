@@ -985,6 +985,7 @@ function renderMatchups() {
                 <div class="expand-foot">
                   <span>Atualizado em ${escapeHtml(m.updatedAt || "—")}</span>
                   <div class="action-row">
+                    <button type="button" class="btn-mini" data-action="open-page" data-id="${escapeHtml(m.id)}">Abrir página →</button>
                     <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(m.champion)}">+ Partida</button>
                     <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(m.id)}">Editar</button>
                     <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(m.id)}">Excluir</button>
@@ -1029,7 +1030,7 @@ function renderMatchups() {
             </div>
             <div class="hero-slide-title">${escapeHtml(m.champion)}</div>
             <div class="hero-slide-sub">${escapeHtml(m.setup || "Sem setup definido")}</div>
-            <span class="hero-slide-cta">Ver runas, dicas & itens →</span>
+            <span class="hero-slide-cta" data-action="open-page" data-id="${escapeHtml(m.id)}">Ver runas, dicas & itens →</span>
           </div>
         </button>
       `;
@@ -1058,6 +1059,7 @@ function renderMatchups() {
           </div>
         </div>
         <div class="action-row">
+          <button type="button" class="btn-mini" data-action="open-page" data-id="${escapeHtml(active.id)}">Abrir página →</button>
           <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(active.champion)}">+ Partida</button>
           <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(active.id)}">Editar</button>
           <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(active.id)}">Excluir</button>
@@ -1266,6 +1268,145 @@ function openEditNote(id) {
   document.getElementById("noteBodyInput").value = n.body;
   noteModal.classList.add("open");
 }
+
+
+function openMatchupPage(id) {
+  const m = data.matchups.find((x) => x.id === id);
+  if (!m) return;
+
+  const pageView = document.getElementById("matchupPageView");
+  const pageContent = document.getElementById("matchupPageContent");
+  const pageActions = document.getElementById("matchupPageActions");
+  if (!pageView || !pageContent || !pageActions) return;
+
+  // Esconde todas as outras views e abre a página dedicada da matchup
+  document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+  pageView.classList.add("active");
+
+  const stats = getMatchupStats(m.champion);
+  const splashUrl = getChampionSplashUrl(m.champion);
+  const recordText = stats.total > 0
+    ? `${stats.wins}V · ${stats.losses}D (${stats.winrate}% WR)`
+    : "Sem jogos no histórico";
+
+  const noteLines = String(m.plan || "")
+    .split("\n")
+    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+    .filter(Boolean);
+
+  const notesHtml = noteLines.length > 0
+    ? `<ul class="mp-notes-list">${noteLines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
+    : `<p class="setup-text">Sem dicas cadastradas para esta matchup ainda.</p>`;
+
+  // Tenta encontrar a runa correspondente nos presets salvos
+  const setupLower = String(m.setup || "").toLowerCase();
+  const matchedRune = runePresets.find((r) => setupLower.includes(r.name.toLowerCase()));
+
+  let runeHtml = "";
+  if (matchedRune) {
+    const minors = (matchedRune.minors || [])
+      .map((x) => `<span class="rune-sub-pill">${renderRuneIcon(x, true)}${escapeHtml(x)}</span>`)
+      .join("");
+    const sec = (matchedRune.secondary || [])
+      .map((x) => `<span class="rune-sub-pill secondary">${renderRuneIcon(x, true)}${escapeHtml(x)}</span>`)
+      .join("");
+    runeHtml = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        ${renderRuneIcon(matchedRune.name)}
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:1.05rem;">${escapeHtml(matchedRune.name)}</div>
+          <div class="setup-text">${escapeHtml(matchedRune.tree || "")}</div>
+        </div>
+      </div>
+      <div class="rune-sub-grid">${minors}${sec}</div>
+      ${matchedRune.effect ? `<div class="rune-effect-box">${escapeHtml(matchedRune.effect)}</div>` : ""}
+    `;
+  } else {
+    runeHtml = `<p class="setup-text">Configure o nome da runa no Setup (ex: Eletrocutar, Agilidade nos Pés) para ver o detalhamento automático.</p>`;
+  }
+
+  // Histórico recente contra este campeão
+  const champLower = m.champion.toLowerCase();
+  const recent = getScopedHistory()
+    .filter((h) => String(h.champion || "").toLowerCase() === champLower)
+    .slice(0, 5);
+
+  const recentHtml = recent.length > 0
+    ? `<div class="mp-history-mini">
+        ${recent.map((h) => {
+          const isWin = h.result === "win";
+          return `
+            <div class="mp-hist-item">
+              <span class="result-badge ${isWin ? "win" : "loss"}">
+                <i class="dot ${isWin ? "easy" : "hard"}"></i>
+                ${isWin ? "Vitória" : "Derrota"}
+              </span>
+              <span class="setup-text" style="flex:1;">${escapeHtml(h.note || h.rune || "—")}</span>
+              <span class="record-mono">${escapeHtml(h.playedAt || "")}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>`
+    : `<p class="setup-text">Nenhuma partida registrada contra ${escapeHtml(m.champion)} neste escopo.</p>`;
+
+  pageActions.innerHTML = `
+    <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(m.champion)}">+ Partida</button>
+    <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(m.id)}">Editar</button>
+    <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(m.id)}">Excluir</button>
+  `;
+
+  pageContent.innerHTML = `
+    <div class="mp-hero">
+      ${splashUrl ? `<img class="mp-hero-bg" src="${escapeHtml(splashUrl)}" alt="${escapeHtml(m.champion)}" />` : ""}
+      <div class="mp-hero-overlay"></div>
+      <div class="mp-hero-content">
+        <div class="mp-portrait">
+          ${renderPortrait(m.champion)}
+        </div>
+        <div>
+          <h2 class="mp-title">Kassadin vs. ${escapeHtml(m.champion)}</h2>
+          <div class="mp-meta-row">
+            ${renderDifficultyPill(m.difficulty)}
+            <span>${escapeHtml(recordText)}</span>
+            ${m.updatedAt ? `<span style="color:var(--muted);">· Atualizado em ${escapeHtml(m.updatedAt)}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mp-grid">
+      <div class="mp-card">
+        <div class="mp-card-title">Plano de Rota & Dicas</div>
+        ${notesHtml}
+      </div>
+
+      <div class="mp-card">
+        <div class="mp-card-title">Setup, Runas & Itens</div>
+        <div class="mp-setup-text">${escapeHtml(m.setup || "Sem setup definido")}</div>
+        ${runeHtml}
+      </div>
+    </div>
+
+    <div class="mp-card" style="margin-top:16px;">
+      <div class="mp-card-title">Últimas Partidas vs. ${escapeHtml(m.champion)}</div>
+      ${recentHtml}
+    </div>
+  `;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeMatchupPage() {
+  const pageView = document.getElementById("matchupPageView");
+  if (pageView) pageView.classList.remove("active");
+  document.getElementById("matchupsView").classList.add("active");
+  activeTab = "matchups";
+  document.querySelectorAll(".nav-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === "matchups");
+  });
+}
+
+document.getElementById("backToMatchupsBtn")?.addEventListener("click", closeMatchupPage);
 
 function deleteMatchup(id) {
   if (!confirm("Excluir esta matchup?")) return;
@@ -1510,9 +1651,12 @@ document.addEventListener("click", (e) => {
   } else if (action === "toggle-history") {
     expandedHistoryId = expandedHistoryId === id ? null : id;
     renderHistory();
+  } else if (action === "open-page") {
+    e.stopPropagation();
+    openMatchupPage(id);
   } else if (action === "select") {
     selectedMatchupId = id;
-    renderMatchups();
+    openMatchupPage(id);
   } else if (action === "toggle-rune") {
     expandedRuneId = expandedRuneId === id ? null : id;
     renderRunes();
@@ -1662,6 +1806,7 @@ document.querySelectorAll(".nav-tab").forEach((btn) => {
     document.getElementById("runesView").classList.toggle("active", activeTab === "runes");
     document.getElementById("historyView").classList.toggle("active", activeTab === "history");
     document.getElementById("notesView").classList.toggle("active", activeTab === "notes");
+    document.getElementById("matchupPageView")?.classList.remove("active");
 
     if (activeTab === "matchups" || activeTab === "runes") newBtn.textContent = "+ Nova matchup";
     else if (activeTab === "history") newBtn.textContent = "+ Partida";
