@@ -25,14 +25,23 @@
   margin: 0;
   padding: 0;
 }
-
 html, body {
+  margin: 0;
+  padding: 0;
   background: var(--bg);
   color: var(--text);
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Deixa o layout mais próximo e aproveitando melhor a tela */
+.container {
+  width: min(1560px, 96vw);
+  margin: 0 auto;
+  padding: 16px 0 36px;
 }
 
 .ambient-bg {
