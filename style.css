@@ -2043,3 +2043,49 @@ button:hover {
 .hero-dot.active {
   background: #ffffff;
 }
+/* Melhoria de leitura das notas no detalhe da matchup */
+.detail-drawer {
+  background: var(--surface);
+  border: 1px solid rgba(234, 217, 183, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-notes-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ead9b7;
+  margin-bottom: 8px;
+}
+
+.detail-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.detail-notes-list li {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-left: 3px solid #ead9b7;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: #f3f4f6;
+}
