@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kassadin · Mid Matchups</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-portrait" id="kassadinAvatar"></div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>Kassadin</h1>
+            <span class="role-tag">MID LANE</span>
+            <span class="patch-pill" id="patchLabel">Notebook</span>
+          </div>
+          <p class="brand-sub" id="activeAccountSubtitle">Contas ativas: Todas mescladas</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost" id="quickRunesBtn">Runas</button>
+        <button type="button" class="btn-ghost" id="accountsBtn">Contas</button>
+        <button type="button" class="btn-solid" id="newBtn">+ Nova matchup</button>
+      </div>
+    </header>
+
+    <!-- Account & Merge Strip -->
+    <section class="account-strip" aria-label="Contas e mesclagem">
+      <div class="account-strip-left">
+        <div class="account-switcher" id="accountSwitcher"></div>
+        <button type="button" class="merge-btn" id="mergeAllBtn">Todas</button>
+      </div>
+      <div class="account-metrics" id="accountSummary">0V · 0D · 0%</div>
+    </section>
+
+    <!-- Bento KPI Strip -->
+    <section class="kpi-grid" aria-label="Resumo">
+      <div class="kpi-card">
+        <span class="kpi-label">Winrate (escopo)</span>
+        <strong class="kpi-value" id="kpiWinrate">0%</strong>
+        <span class="kpi-meta" id="kpiRecord">0V · 0D</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Matchups mapeadas</span>
+        <strong class="kpi-value" id="kpiMatchups">0</strong>
+        <span class="kpi-meta" id="kpiHardCount">0 difíceis / bans</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Melhor vs</span>
+        <strong class="kpi-value kpi-champ" id="kpiBestChamp">—</strong>
+        <span class="kpi-meta" id="kpiBestMeta">Sem amostra</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Notas salvas</span>
+        <strong class="kpi-value" id="kpiNotes">0</strong>
+        <span class="kpi-meta">Build, macro & waves</span>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs" aria-label="Secções">
+      <button type="button" class="nav-tab active" data-tab="matchups">Matchups</button>
+      <button type="button" class="nav-tab" data-tab="runes">Runas</button>
+      <button type="button" class="nav-tab" data-tab="history">Histórico</button>
+      <button type="button" class="nav-tab" data-tab="notes">Notas</button>
+    </nav>
+
+    <!-- Matchups View -->
+    <section id="matchupsView" class="view-section active">
+      <div class="toolbar">
+        <div class="search-field">
+          <svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="text"
+            id="matchupSearchInput"
+            placeholder="Buscar campeão, runa ou plano..."
+          />
+        </div>
+
+        <div class="filter-group" id="difficultyFilters">
+          <button type="button" class="chip active" data-difficulty="Todas">Todas</button>
+          <button type="button" class="chip" data-difficulty="Difícil"><i class="dot hard"></i>Difícil</button>
+          <button type="button" class="chip" data-difficulty="Skill"><i class="dot skill"></i>Skill</button>
+          <button type="button" class="chip" data-difficulty="Fácil"><i class="dot easy"></i>Fácil</button>
+          <button type="button" class="chip" data-difficulty="Dodge/Ban"><i class="dot dodge"></i>Dodge/Ban</button>
+        </div>
+
+        <div class="seg-toggle">
+          <button type="button" id="viewTableBtn" class="seg-btn active">Lista</button>
+          <button type="button" id="viewCarouselBtn" class="seg-btn">Cards</button>
+        </div>
+      </div>
+
+      <div id="tableView" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Matchups</h2>
+            <p>Clique em uma linha para abrir setup, plano de rota e histórico.</p>
+          </div>
+          <span class="pill-count" id="matchupCount">0</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Campeão</th>
+                <th>Dificuldade</th>
+                <th>Setup</th>
+                <th>Recorde</th>
+                <th class="col-right"></th>
+              </tr>
+            </thead>
+            <tbody id="matchupsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="carouselView" class="hidden">
+        <div class="cards-rail-wrap">
+          <button type="button" class="rail-btn" id="carouselPrev" aria-label="Anterior">‹</button>
+          <div class="cards-rail" id="matchupsCarousel"></div>
+          <button type="button" class="rail-btn" id="carouselNext" aria-label="Próximo">›</button>
+        </div>
+        <div class="detail-drawer" id="matchupDetail"></div>
+      </div>
+    </section>
+
+    <!-- Runes View -->
+    <section id="runesView" class="view-section">
+      <div class="toolbar">
+        <div class="filter-group" id="runeFilterGroup">
+          <button type="button" class="chip active" data-rune-view="winrate">Por Winrate</button>
+          <button type="button" class="chip" data-rune-view="all">Todas as Runas</button>
+        </div>
+        <button type="button" class="btn-ghost" id="toggleBuildTesterBtn">Testador de build ▾</button>
+      </div>
+
+      <!-- Testador de Build (discreto e recolhível) -->
+      <div id="buildTesterDrawer" class="panel build-tester hidden">
+        <div class="panel-head">
+          <div>
+            <h2>Testador de Build</h2>
+            <p>Simulação rápida de runa + core de itens (não altera suas matchups).</p>
+          </div>
+          <span class="pill-count" id="buildTesterSummary">Pronto</span>
+        </div>
+        <div class="build-tester-grid">
+          <div class="form-group">
+            <label for="btKeystone">Runa Principal</label>
+            <select id="btKeystone">
+              <option value="Eletrocutar">Eletrocutar (Dominação)</option>
+              <option value="Agilidade nos Pés">Agilidade nos Pés (Precisão)</option>
+              <option value="Primeiro Ataque">Primeiro Ataque (Inspiração)</option>
+              <option value="Conquistador">Conquistador (Precisão)</option>
+              <option value="Cometa Arcano">Cometa Arcano (Feitiçaria)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="btSecondary">Secundária</label>
+            <select id="btSecondary">
+              <option value="Determinação (Osso Revestido / Ventos Revigorantes)">Determinação (Osso / Ventos)</option>
+              <option value="Feitiçaria (Faixa de Fluxo / Tempestade)">Feitiçaria (Mana / Escala)</option>
+              <option value="Precisão (Presença de Espírito / Golpe)">Precisão (Mana / Execução)</option>
+              <option value="Inspiração (Biscoitos / Perspicácia)">Inspiração (Sustain / CDR)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="btItem1">Item 1 (Core)</label>
+            <select id="btItem1">
+              <option value="Malevolência">Malevolência</option>
+              <option value="Bastão das Eras">Bastão das Eras</option>
+              <option value="Cajado do Arcanjo">Cajado do Arcanjo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="btItem2">Item 2</label>
+            <select id="btItem2">
+              <option value="Cajado do Arcanjo">Cajado do Arcanjo</option>
+              <option value="Perdição de Lich">Perdição de Lich</option>
+              <option value="Chama Sombria">Chama Sombria</option>
+              <option value="Ampulheta de Zhonya">Ampulheta de Zhonya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="btItem3">Item 3</label>
+            <select id="btItem3">
+              <option value="Capuz da Morte de Rabadon">Capuz da Morte de Rabadon</option>
+              <option value="Ampulheta de Zhonya">Ampulheta de Zhonya</option>
+              <option value="Cajado do Vazio">Cajado do Vazio</option>
+              <option value="Coração Congelado">Coração Congelado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="btBoots">Bota</label>
+            <select id="btBoots">
+              <option value="Sapatos do Feiticeiro">Sapatos do Feiticeiro</option>
+              <option value="Botas Galvanizadas de Aço">Botas Galvanizadas de Aço</option>
+              <option value="Passos de Mercúrio">Passos de Mercúrio</option>
+              <option value="Botas Ionianas">Botas Ionianas</option>
+            </select>
+          </div>
+        </div>
+        <div class="build-tester-output" id="buildTesterOutput"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="runesPanelTitle">Runas por Winrate</h2>
+            <p id="runesPanelSub">Desempenho das páginas de runas nas suas matchups e histórico.</p>
+          </div>
+          <span class="pill-count" id="runesCount">0</span>
+        </div>
+        <div class="runes-list" id="runesList"></div>
+      </div>
+    </section>
+
+    <!-- History View -->
+    <section id="historyView" class="view-section">
+      <div class="toolbar">
+        <div class="search-field">
+          <svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="text"
+            id="historySearchInput"
+            placeholder="Filtrar por campeão, Match ID ou nota..."
+          />
+        </div>
+        <div class="filter-group" id="historyResultFilters">
+          <button type="button" class="chip active" data-result="Todas">Todas</button>
+          <button type="button" class="chip" data-result="win"><i class="dot easy"></i>Vitórias</button>
+          <button type="button" class="chip" data-result="loss"><i class="dot hard"></i>Derrotas</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="historyTitle">Histórico</h2>
+            <p id="historySubtitle">Partidas mescladas conforme seleção.</p>
+          </div>
+          <span class="pill-count" id="historyCount">0</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Conta</th>
+                <th>Oponente</th>
+                <th>Resultado</th>
+                <th>Data / ID</th>
+                <th class="col-right"></th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notes View -->
+    <section id="notesView" class="view-section">
+      <div class="toolbar">
+        <div class="search-field">
+          <svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="text"
+            id="noteSearchInput"
+            placeholder="Buscar em notas..."
+          />
+        </div>
+        <div class="filter-group" id="noteCategoryFilters">
+          <button type="button" class="chip active" data-category="Todas">Todas</button>
+          <button type="button" class="chip" data-category="Build & Runas">Build & Runas</button>
+          <button type="button" class="chip" data-category="Early Game">Early Game</button>
+          <button type="button" class="chip" data-category="Macro & Waves">Macro & Waves</button>
+          <button type="button" class="chip" data-category="Dicas">Dicas</button>
+        </div>
+      </div>
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+  </div>
+
+  <!-- Modal: Contas LoL -->
+  <div class="modal-backdrop" id="accountsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Contas do LoL</h2>
+        <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="accountsForm">
+        <div class="account-edit-block">
+          <div class="form-group">
+            <label for="acc1NickInput">Conta 1 (Nick#TAG)</label>
+            <input type="text" id="acc1NickInput" required />
+          </div>
+          <div class="form-group">
+            <label for="acc1RegionInput">Região</label>
+            <input type="text" id="acc1RegionInput" placeholder="JP1, BR1..." />
+          </div>
+        </div>
+
+        <div class="account-edit-block">
+          <div class="form-group">
+            <label for="acc2NickInput">Conta 2 (Nick#TAG)</label>
+            <input type="text" id="acc2NickInput" required />
+          </div>
+          <div class="form-group">
+            <label for="acc2RegionInput">Região</label>
+            <input type="text" id="acc2RegionInput" placeholder="JP1, BR1..." />
+          </div>
+        </div>
+
+        <div class="account-edit-block">
+          <div class="form-group">
+            <label for="acc3NickInput">Conta 3 (Nick#TAG)</label>
+            <input type="text" id="acc3NickInput" required />
+          </div>
+          <div class="form-group">
+            <label for="acc3RegionInput">Região</label>
+            <input type="text" id="acc3RegionInput" placeholder="JP1, BR1..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="dedupeMergedInput" checked />
+            <span>Ignorar partidas duplicadas pelo mesmo Match ID ao mesclar</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
+          <button type="submit" class="btn-solid">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Partida no Histórico -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Registrar partida</h2>
+        <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="historyForm">
+        <div class="form-group">
+          <label for="historyAccountInput">Conta</label>
+          <select id="historyAccountInput"></select>
+        </div>
+        <div class="form-group">
+          <label for="historyChampInput">Campeão inimigo</label>
+          <input type="text" id="historyChampInput" required placeholder="Ex: Yone, Aurelion Sol, LeBlanc" />
+        </div>
+        <div class="form-group">
+          <label for="historyResultInput">Resultado</label>
+          <select id="historyResultInput">
+            <option value="win">Vitória</option>
+            <option value="loss">Derrota</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="historyMatchIdInput">Match ID (opcional)</label>
+          <input type="text" id="historyMatchIdInput" placeholder="Ex: JP1_301928371" />
+        </div>
+        <div class="form-group">
+          <label for="historyNoteInput">Nota rápida (opcional)</label>
+          <input type="text" id="historyNoteInput" placeholder="Ex: Solei no 6, puni W" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
+          <button type="submit" class="btn-solid">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Matchup -->
+  <div class="modal-backdrop" id="matchupModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="matchupModalTitle">Nova matchup</h2>
+        <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="matchupForm">
+        <input type="hidden" id="matchupId" />
+        <div class="form-group">
+          <label for="matchupChampInput">Campeão inimigo</label>
+          <input type="text" id="matchupChampInput" required placeholder="Ex: Yone, Ahri, Twisted Fate" />
+        </div>
+        <div class="form-group">
+          <label for="matchupDifficultyInput">Dificuldade</label>
+          <select id="matchupDifficultyInput">
+            <option value="Fácil">Fácil</option>
+            <option value="Skill">Skill</option>
+            <option value="Difícil">Difícil</option>
+            <option value="Dodge/Ban">Dodge/Ban</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="matchupSetupInput">Setup (Feitiços / Runas / 1.º item)</label>
+          <input type="text" id="matchupSetupInput" placeholder="Ex: Flash + Ignite · Eletrocutar · Malevolência" />
+        </div>
+        <div class="form-group">
+          <label for="matchupPlanInput">Plano de rota & dicas</label>
+          <textarea id="matchupPlanInput" required placeholder="Trade patterns, cooldowns, spikes..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
+          <button type="submit" class="btn-solid">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nota -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="noteModalTitle">Nova nota</h2>
+        <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="noteForm">
+        <input type="hidden" id="noteId" />
+        <div class="form-group">
+          <label for="noteTitleInput">Título</label>
+          <input type="text" id="noteTitleInput" required placeholder="Ex: Recall em wave de canhão" />
+        </div>
+        <div class="form-group">
+          <label for="noteCategoryInput">Categoria</label>
+          <select id="noteCategoryInput">
+            <option value="Build & Runas">Build & Runas</option>
+            <option value="Early Game">Early Game</option>
+            <option value="Macro & Waves">Macro & Waves</option>
+            <option value="Dicas">Dicas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="noteBodyInput">Conteúdo</label>
+          <textarea id="noteBodyInput" required placeholder="Escreva suas anotações..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
+          <button type="submit" class="btn-solid">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+ <!-- Modal: Editar Página de Runa (estilo cliente do LoL) -->
+<div class="modal-backdrop" id="runeModal">
+  <div class="modal modal-runes">
+    <div class="modal-head">
+      <h2 id="runeModalTitle">Editar Página de Runa</h2>
+      <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+    </div>
+
+    <form id="runeForm">
+      <input type="hidden" id="runeEditId" />
+
+      <div class="rune-builder">
+        <!-- Coluna Esquerda: Árvore Primária -->
+        <div class="rb-col">
+          <div class="rb-col-head">
+            <span class="rb-label">Primária</span>
+            <div class="rb-tree-tabs" id="rbPrimaryTabs"></div>
+          </div>
+          <div class="rb-rows" id="rbPrimaryRows"></div>
+        </div>
+
+        <!-- Coluna Direita: Árvore Secundária + Fragmentos -->
+        <div class="rb-col">
+          <div class="rb-col-head">
+            <span class="rb-label">Secundária (escolha 2)</span>
+            <div class="rb-tree-tabs" id="rbSecondaryTabs"></div>
+          </div>
+          <div class="rb-rows" id="rbSecondaryRows"></div>
+
+          <div class="rb-shards-wrap">
+            <span class="rb-label">Fragmentos</span>
+            <div class="rb-shards" id="rbShardsRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas rápidas -->
+      <div class="rb-notes">
+        <div class="form-group">
+          <label for="runeEditName">Nome da página</label>
+          <input type="text" id="runeEditName" required placeholder="Ex: Eletrocutar (Kill Pressure)" />
+        </div>
+        <div class="form-group">
+          <label for="runeEditWhen">Quando usar (matchups)</label>
+          <input type="text" id="runeEditWhen" placeholder="Ex: Ahri, Yone, magos imóveis" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="runeEditEffect">O que ela faz (efeito prático)</label>
+        <textarea id="runeEditEffect" style="min-height:70px;" placeholder="Descreva o efeito prático no Kassadin..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
+        <button type="submit" class="btn-solid">Salvar Página</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
