@@ -1,5 +1,355 @@
 [
   {
+    "id": "auto_JP1_621107044",
+    "matchId": "JP1_621107044",
+    "account": "acc2",
+    "champion": "Tryndamere",
+    "result": "loss",
+    "rune": "Primeiro Ataque",
+    "note": "KDA 3/6/0 (auto)",
+    "playedAt": "30/12/2026",
+    "timestamp": 1798652184882,
+    "durationMin": 20,
+    "summoners": [
+      "SummonerFlash",
+      "SummonerTeleport"
+    ],
+    "items": [
+      1056,
+      6657,
+      3070,
+      3174,
+      3133
+    ],
+    "buildPath": [
+      {
+        "id": 3070,
+        "min": 2
+      },
+      {
+        "id": 1028,
+        "min": 4
+      },
+      {
+        "id": 1028,
+        "min": 5
+      },
+      {
+        "id": 1026,
+        "min": 7
+      },
+      {
+        "id": 3803,
+        "min": 9
+      },
+      {
+        "id": 6657,
+        "min": 11
+      },
+      {
+        "id": 1001,
+        "min": 11
+      },
+      {
+        "id": 1029,
+        "min": 12
+      },
+      {
+        "id": 3047,
+        "min": 16
+      },
+      {
+        "id": 1036,
+        "min": 16
+      },
+      {
+        "id": 1036,
+        "min": 16
+      },
+      {
+        "id": 3133,
+        "min": 18
+      }
+    ],
+    "skillOrder": [
+      "Q",
+      "W",
+      "E",
+      "E",
+      "E",
+      "R",
+      "E",
+      "W",
+      "E",
+      "W",
+      "W",
+      "R"
+    ],
+    "perks": {
+      "primaryStyle": 8300,
+      "primary": [
+        8369,
+        8321,
+        8313,
+        8347
+      ],
+      "subStyle": 8100,
+      "secondary": [
+        8143,
+        8106
+      ]
+    },
+    "laning": {
+      "meGold": 4872,
+      "oppGold": 8191,
+      "goldDiff": -3319,
+      "meCs": 91,
+      "oppCs": 128,
+      "csDiff": -37,
+      "meXp": 6775,
+      "oppXp": 8859,
+      "xpDiff": -2084,
+      "meDmg": 9622,
+      "oppDmg": 19065
+    }
+  },
+  {
+    "id": "auto_JP1_621096112",
+    "matchId": "JP1_621096112",
+    "account": "acc2",
+    "champion": "Swain",
+    "result": "win",
+    "rune": "Eletrocutar",
+    "note": "KDA 10/4/8 (auto)",
+    "playedAt": "30/12/2026",
+    "timestamp": 1798648560404,
+    "durationMin": 32,
+    "summoners": [
+      "SummonerFlash",
+      "SummonerDot"
+    ],
+    "items": [
+      1026,
+      3040,
+      3118,
+      3175,
+      4645,
+      4630
+    ],
+    "buildPath": [
+      {
+        "id": 1001,
+        "min": 9
+      },
+      {
+        "id": 3118,
+        "min": 14
+      },
+      {
+        "id": 3020,
+        "min": 16
+      },
+      {
+        "id": 3108,
+        "min": 17
+      },
+      {
+        "id": 1052,
+        "min": 18
+      },
+      {
+        "id": 3003,
+        "min": 20
+      },
+      {
+        "id": 1052,
+        "min": 20
+      },
+      {
+        "id": 1058,
+        "min": 23
+      },
+      {
+        "id": 3145,
+        "min": 23
+      },
+      {
+        "id": 4645,
+        "min": 25
+      },
+      {
+        "id": 4630,
+        "min": 27
+      },
+      {
+        "id": 1026,
+        "min": 27
+      }
+    ],
+    "skillOrder": [
+      "Q",
+      "E",
+      "W",
+      "E",
+      "E",
+      "R",
+      "E",
+      "W",
+      "E",
+      "W",
+      "R",
+      "W",
+      "W",
+      "Q",
+      "Q",
+      "R",
+      "Q"
+    ],
+    "perks": {
+      "primaryStyle": 8100,
+      "primary": [
+        8112,
+        8143,
+        8140,
+        8106
+      ],
+      "subStyle": 8000,
+      "secondary": [
+        8299,
+        8009
+      ]
+    },
+    "laning": {
+      "meGold": 4558,
+      "oppGold": 5651,
+      "goldDiff": -1093,
+      "meCs": 107,
+      "oppCs": 137,
+      "csDiff": -30,
+      "meXp": 7563,
+      "oppXp": 8457,
+      "xpDiff": -894,
+      "meDmg": 32807,
+      "oppDmg": 28719
+    }
+  },
+  {
+    "id": "auto_JP1_621089434",
+    "matchId": "JP1_621089434",
+    "account": "acc2",
+    "champion": "Locke",
+    "result": "loss",
+    "rune": "Eletrocutar",
+    "note": "KDA 6/4/1 (auto)",
+    "playedAt": "30/12/2026",
+    "timestamp": 1798646361972,
+    "durationMin": 21,
+    "summoners": [
+      "SummonerFlash",
+      "SummonerTeleport"
+    ],
+    "items": [
+      1082,
+      3040,
+      1052,
+      3175,
+      3118,
+      1052
+    ],
+    "buildPath": [
+      {
+        "id": 1001,
+        "min": 4
+      },
+      {
+        "id": 2022,
+        "min": 5
+      },
+      {
+        "id": 1052,
+        "min": 7
+      },
+      {
+        "id": 3802,
+        "min": 10
+      },
+      {
+        "id": 3118,
+        "min": 11
+      },
+      {
+        "id": 3020,
+        "min": 12
+      },
+      {
+        "id": 1052,
+        "min": 13
+      },
+      {
+        "id": 3108,
+        "min": 15
+      },
+      {
+        "id": 1052,
+        "min": 17
+      },
+      {
+        "id": 3003,
+        "min": 19
+      },
+      {
+        "id": 1052,
+        "min": 19
+      },
+      {
+        "id": 1052,
+        "min": 19
+      }
+    ],
+    "skillOrder": [
+      "Q",
+      "W",
+      "E",
+      "E",
+      "E",
+      "R",
+      "E",
+      "W",
+      "E",
+      "W",
+      "R",
+      "W",
+      "Q"
+    ],
+    "perks": {
+      "primaryStyle": 8100,
+      "primary": [
+        8112,
+        8143,
+        8140,
+        8106
+      ],
+      "subStyle": 8000,
+      "secondary": [
+        8299,
+        8009
+      ]
+    },
+    "laning": {
+      "meGold": 5559,
+      "oppGold": 6790,
+      "goldDiff": -1231,
+      "meCs": 104,
+      "oppCs": 99,
+      "csDiff": 5,
+      "meXp": 7711,
+      "oppXp": 7730,
+      "xpDiff": -19,
+      "meDmg": 16834,
+      "oppDmg": 21594
+    }
+  },
+  {
     "id": "auto_JP1_621071783",
     "matchId": "JP1_621071783",
     "account": "acc2",
