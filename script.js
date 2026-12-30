@@ -1724,6 +1724,11 @@ document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeAllModals();
 });
+function getChampionSplashUrl(name) {
+  const id = resolveChampionId(name);
+  if (!id) return "";
+  return `${DDRAGON_BASE}/cdn/img/champion/loading/${encodeURIComponent(id)}_0.jpg`;
+}
 
 renderAll();
 initDDragon();
