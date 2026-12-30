@@ -1155,7 +1155,12 @@ function renderHistory() {
     })
     .join("");
 }
-
+function getNoteCategoryClass(cat) {
+  if (cat === "Build & Runas") return "cat-build";
+  if (cat === "Early Game") return "cat-early";
+  if (cat === "Macro & Waves") return "cat-macro";
+  return "cat-tips";
+}
 function renderNotes() {
   const query = noteSearchInput.value.trim().toLowerCase();
   const filtered = data.notes.filter((n) => {
@@ -1170,25 +1175,49 @@ function renderNotes() {
   }
 
   notesGrid.innerHTML = filtered
-    .map(
-      (note) => `
-      <article class="note-card">
-        <span class="note-cat">${escapeHtml(note.category)}</span>
-        <h3 class="note-title">${escapeHtml(note.title)}</h3>
-        <div class="note-body">${escapeHtml(note.body)}</div>
-        <div class="note-foot">
-          <span class="record-mono">${escapeHtml(note.updatedAt)}</span>
-          <div class="action-row">
-            <button type="button" class="btn-mini" data-action="edit-note" data-id="${escapeHtml(note.id)}">Editar</button>
-            <button type="button" class="btn-danger" data-action="delete-note" data-id="${escapeHtml(note.id)}">Excluir</button>
+    .map((note) => {
+      const catCls = getNoteCategoryClass(note.category);
+      const lines = String(note.body || "")
+        .split("\n")
+        .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+        .filter(Boolean);
+
+      const bodyHtml = lines.length > 0
+        ? `<ul class="note-lines-list">
+            ${lines
+              .map((line) => {
+                const colonIdx = line.indexOf(":");
+                if (colonIdx > 0 && colonIdx < 22) {
+                  const key = escapeHtml(line.slice(0, colonIdx).trim());
+                  const val = escapeHtml(line.slice(colonIdx + 1).trim());
+                  return `<li><strong class="note-key">${key}:</strong> ${val}</li>`;
+                }
+                return `<li>${escapeHtml(line)}</li>`;
+              })
+              .join("")}
+          </ul>`
+        : `<p class="setup-text">Sem conteúdo.</p>`;
+
+      return `
+        <article class="note-card ${catCls}">
+          <div class="note-head">
+            <span class="note-cat ${catCls}">${escapeHtml(note.category)}</span>
+            <span class="record-mono">${escapeHtml(note.updatedAt)}</span>
           </div>
-        </div>
-      </article>
-    `
-    )
+          <h3 class="note-title">${escapeHtml(note.title)}</h3>
+          <div class="note-body-wrap">${bodyHtml}</div>
+          <div class="note-foot">
+            <span></span>
+            <div class="action-row">
+              <button type="button" class="btn-mini" data-action="edit-note" data-id="${escapeHtml(note.id)}">Editar</button>
+              <button type="button" class="btn-danger" data-action="delete-note" data-id="${escapeHtml(note.id)}">Excluir</button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
     .join("");
 }
-
 function renderAll() {
   renderAccountHeader();
   renderMatchups();
