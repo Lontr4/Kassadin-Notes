@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-API_KEY = os.environ.get("RIOT_API_KEY")
+API_KEY = os.environ.get("RIOT_API_KEY", "").strip()
 if not API_KEY:
     raise RuntimeError("Defina a variável de ambiente RIOT_API_KEY")
 
@@ -47,7 +47,13 @@ SKILL_SLOT_MAP = {1: "Q", 2: "W", 3: "E", 4: "R"}
 
 
 def riot_get(url: str, retries: int = 3):
-    req = urllib.request.Request(url, headers={"X-Riot-Token": API_KEY})
+    req = urllib.request.Request(
+        url,
+        headers={
+            "X-Riot-Token": API_KEY,
+            "User-Agent": "Mozilla/5.0",
+        },
+    )
     for attempt in range(retries):
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
@@ -61,7 +67,6 @@ def riot_get(url: str, retries: int = 3):
                 time.sleep(1.5 * (attempt + 1))
                 continue
             raise
-
 
 def get_puuid(game_name: str, tag_line: str, routing: str) -> str:
     gn = urllib.parse.quote(game_name, safe="")

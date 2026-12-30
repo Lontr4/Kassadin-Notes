@@ -941,6 +941,7 @@ function renderMatchups() {
     return;
   }
 
+  // 1. Vista de Lista (Tabela)
   matchupsTableBody.innerHTML = filtered
     .map((m) => {
       const stats = getMatchupStats(m.champion);
@@ -985,7 +986,6 @@ function renderMatchups() {
                   <span>Atualizado em ${escapeHtml(m.updatedAt || "—")}</span>
                   <div class="action-row">
                     <button type="button" class="btn-mini" data-action="open-page" data-id="${escapeHtml(m.id)}">Abrir página →</button>
-                    <button type="button" class="btn-mini" data-action="new-note-champ" data-champion="${escapeHtml(m.champion)}">+ Nota</button>
                     <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(m.champion)}">+ Partida</button>
                     <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(m.id)}">Editar</button>
                     <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(m.id)}">Excluir</button>
@@ -1001,6 +1001,7 @@ function renderMatchups() {
     })
     .join("");
 
+  // 2. Vista de Cards (Carrossel Vertical)
   const active = filtered.find((m) => m.id === selectedMatchupId) || filtered[0];
   selectedMatchupId = active.id;
 
@@ -1036,6 +1037,7 @@ function renderMatchups() {
     })
     .join("");
 
+  // 3. Painel de Detalhes abaixo do Carrossel (Notas em tópicos com barra dourada)
   const activeStats = getMatchupStats(active.champion);
   const noteLines = String(active.plan || "")
     .split("\n")
@@ -1058,7 +1060,6 @@ function renderMatchups() {
         </div>
         <div class="action-row">
           <button type="button" class="btn-mini" data-action="open-page" data-id="${escapeHtml(active.id)}">Abrir página →</button>
-          <button type="button" class="btn-mini" data-action="new-note-champ" data-champion="${escapeHtml(active.champion)}">+ Nota</button>
           <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(active.champion)}">+ Partida</button>
           <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(active.id)}">Editar</button>
           <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(active.id)}">Excluir</button>
@@ -1156,14 +1157,12 @@ function renderHistory() {
     })
     .join("");
 }
-
 function getNoteCategoryClass(cat) {
   if (cat === "Build & Runas") return "cat-build";
   if (cat === "Early Game") return "cat-early";
   if (cat === "Macro & Waves") return "cat-macro";
   return "cat-tips";
 }
-
 function renderNotes() {
   const query = noteSearchInput.value.trim().toLowerCase();
   const filtered = data.notes.filter((n) => {
@@ -1221,7 +1220,6 @@ function renderNotes() {
     })
     .join("");
 }
-
 function renderAll() {
   renderAccountHeader();
   renderMatchups();
@@ -1237,17 +1235,6 @@ function syncHistoryAccountOptions() {
     .join("");
   const firstSelected = data.accounts.list.find((a) => selectedAccounts.has(a.key));
   if (firstSelected) select.value = firstSelected.key;
-}
-
-function openNewNoteModal(championName = "") {
-  document.getElementById("noteModalTitle").textContent = championName
-    ? `Nova nota · ${championName}`
-    : "Nova nota";
-  document.getElementById("noteId").value = "";
-  document.getElementById("noteTitleInput").value = championName ? `Matchup vs ${championName}` : "";
-  document.getElementById("noteCategoryInput").value = "Dicas";
-  document.getElementById("noteBodyInput").value = "";
-  noteModal.classList.add("open");
 }
 
 function openQuickHistory(championName) {
@@ -1282,6 +1269,7 @@ function openEditNote(id) {
   noteModal.classList.add("open");
 }
 
+
 function openMatchupPage(id) {
   const m = data.matchups.find((x) => x.id === id);
   if (!m) return;
@@ -1291,6 +1279,7 @@ function openMatchupPage(id) {
   const pageActions = document.getElementById("matchupPageActions");
   if (!pageView || !pageContent || !pageActions) return;
 
+  // Esconde todas as outras views e abre a página dedicada da matchup
   document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
   pageView.classList.add("active");
 
@@ -1309,6 +1298,7 @@ function openMatchupPage(id) {
     ? `<ul class="mp-notes-list">${noteLines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
     : `<p class="setup-text">Sem dicas cadastradas para esta matchup ainda.</p>`;
 
+  // Tenta encontrar a runa correspondente nos presets salvos
   const setupLower = String(m.setup || "").toLowerCase();
   const matchedRune = runePresets.find((r) => setupLower.includes(r.name.toLowerCase()));
 
@@ -1335,6 +1325,7 @@ function openMatchupPage(id) {
     runeHtml = `<p class="setup-text">Configure o nome da runa no Setup (ex: Eletrocutar, Agilidade nos Pés) para ver o detalhamento automático.</p>`;
   }
 
+  // Histórico recente contra este campeão
   const champLower = m.champion.toLowerCase();
   const recent = getScopedHistory()
     .filter((h) => String(h.champion || "").toLowerCase() === champLower)
@@ -1359,7 +1350,6 @@ function openMatchupPage(id) {
     : `<p class="setup-text">Nenhuma partida registrada contra ${escapeHtml(m.champion)} neste escopo.</p>`;
 
   pageActions.innerHTML = `
-    <button type="button" class="btn-mini" data-action="new-note-champ" data-champion="${escapeHtml(m.champion)}">+ Nota</button>
     <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(m.champion)}">+ Partida</button>
     <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(m.id)}">Editar</button>
     <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(m.id)}">Excluir</button>
@@ -1667,8 +1657,6 @@ document.addEventListener("click", (e) => {
   } else if (action === "select") {
     selectedMatchupId = id;
     openMatchupPage(id);
-  } else if (action === "new-note-champ") {
-    openNewNoteModal(champion || "");
   } else if (action === "toggle-rune") {
     expandedRuneId = expandedRuneId === id ? null : id;
     renderRunes();
@@ -1711,10 +1699,6 @@ document.getElementById("mergeAllBtn").addEventListener("click", () => {
 document.getElementById("quickRunesBtn").addEventListener("click", () => {
   const btn = document.querySelector('.nav-tab[data-tab="runes"]');
   if (btn) btn.click();
-});
-
-document.getElementById("quickNoteBtn")?.addEventListener("click", () => {
-  openNewNoteModal("");
 });
 
 document.getElementById("runeFilterGroup").addEventListener("click", (e) => {
@@ -1873,7 +1857,12 @@ newBtn.addEventListener("click", () => {
   } else if (activeTab === "history") {
     openQuickHistory("");
   } else {
-    openNewNoteModal("");
+    document.getElementById("noteModalTitle").textContent = "Nova nota";
+    document.getElementById("noteId").value = "";
+    document.getElementById("noteTitleInput").value = "";
+    document.getElementById("noteCategoryInput").value = "Dicas";
+    document.getElementById("noteBodyInput").value = "";
+    noteModal.classList.add("open");
   }
 });
 
@@ -1919,7 +1908,6 @@ document.getElementById("noteForm").addEventListener("submit", (e) => {
   }
   saveData();
   renderNotes();
-  renderKpis(getScopedHistory());
   noteModal.classList.remove("open");
 });
 
