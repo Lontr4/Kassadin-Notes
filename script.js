@@ -936,79 +936,99 @@ function renderMatchups() {
 
   if (filtered.length === 0) {
     matchupsTableBody.innerHTML = `<tr><td colspan="5" class="empty-cell">Nenhuma matchup encontrada.</td></tr>`;
-  } else {
-    matchupsTableBody.innerHTML = filtered
-      .map((m) => {
-        const isExpanded = expandedMatchupId === m.id;
-        const stats = getMatchupStats(m.champion);
-        const statsText = stats.total > 0
-          ? `${stats.wins}V-${stats.losses}D · ${stats.winrate}%`
-          : "—";
-        return `
-          <tr class="matchup-row ${isExpanded ? "expanded" : ""}" data-action="toggle" data-id="${escapeHtml(m.id)}">
-            <td>
-              <div class="champ-cell">
-                ${renderPortrait(m.champion)}
-                <span>${escapeHtml(m.champion)}</span>
-              </div>
-            </td>
-            <td>${renderDifficultyPill(m.difficulty)}</td>
-            <td class="setup-text">${escapeHtml(m.setup || "—")}</td>
-            <td><span class="record-mono">${escapeHtml(statsText)}</span></td>
-            <td class="col-right"><span class="chev">▾</span></td>
-          </tr>
-          ${
-            isExpanded
-              ? `
-            <tr class="expand-row">
-              <td colspan="5">
-                <div class="expand-box">
-                  <div class="expand-plan">${escapeHtml(m.plan)}</div>
-                  <div class="expand-foot">
-                    <span>${escapeHtml(getActiveScopeDescription())} · Atualizado ${escapeHtml(m.updatedAt || "")}</span>
-                    <div class="action-row">
-                      <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(m.champion)}">+ Partida</button>
-                      <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(m.id)}">Editar</button>
-                      <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(m.id)}">Excluir</button>
-                    </div>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          `
-              : ""
-          }
-        `;
-      })
-      .join("");
-  }
-
-  if (filtered.length === 0) {
-    matchupsCarousel.innerHTML = `<div class="empty-cell">Nenhuma matchup encontrada.</div>`;
+    matchupsCarousel.innerHTML = `<div class="empty-cell" style="width:100%;">Nenhuma matchup encontrada.</div>`;
     matchupDetail.innerHTML = "";
     return;
   }
 
-  if (!filtered.some((m) => m.id === selectedMatchupId)) {
-    selectedMatchupId = filtered[0].id;
-  }
+  // 1. Vista de Lista (Tabela)
+  matchupsTableBody.innerHTML = filtered
+    .map((m) => {
+      const stats = getMatchupStats(m.champion);
+      const isExpanded = expandedMatchupId === m.id;
+      const recordText = stats.total > 0
+        ? `${stats.wins}V · ${stats.losses}D (${stats.winrate}%)`
+        : "Sem jogos";
+
+      const noteLines = String(m.plan || "")
+        .split("\n")
+        .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+        .filter(Boolean);
+
+      const notesHtml = noteLines.length > 0
+        ? `<ul class="detail-notes-list">${noteLines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
+        : `<div class="setup-text">Sem notas registradas para esta matchup.</div>`;
+
+      return `
+        <tr class="matchup-row ${isExpanded ? "expanded" : ""}" data-action="toggle" data-id="${escapeHtml(m.id)}">
+          <td>
+            <div class="champ-cell">
+              ${renderPortrait(m.champion)}
+              <span>${escapeHtml(m.champion)}</span>
+            </div>
+          </td>
+          <td>${renderDifficultyPill(m.difficulty)}</td>
+          <td><span class="setup-text">${escapeHtml(m.setup || "—")}</span></td>
+          <td><span class="record-mono">${recordText}</span></td>
+          <td class="col-right"><span class="chev">▾</span></td>
+        </tr>
+        ${
+          isExpanded
+            ? `
+          <tr class="expand-row">
+            <td colspan="5">
+              <div class="expand-box">
+                <div>
+                  <div class="detail-notes-label">Plano de rota & dicas</div>
+                  ${notesHtml}
+                </div>
+                <div class="expand-foot">
+                  <span>Atualizado em ${escapeHtml(m.updatedAt || "—")}</span>
+                  <div class="action-row">
+                    <button type="button" class="btn-mini" data-action="quick-history" data-champion="${escapeHtml(m.champion)}">+ Partida</button>
+                    <button type="button" class="btn-mini" data-action="edit-matchup" data-id="${escapeHtml(m.id)}">Editar</button>
+                    <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(m.id)}">Excluir</button>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `
+            : ""
+        }
+      `;
+    })
+    .join("");
+
+  // 2. Vista de Cards (Carrossel Vertical)
+  const active = filtered.find((m) => m.id === selectedMatchupId) || filtered[0];
+  selectedMatchupId = active.id;
 
   matchupsCarousel.innerHTML = filtered
     .map((m) => {
       const stats = getMatchupStats(m.champion);
-      const splash = getChampionSplashUrl(m.champion);
-      const wrText = stats.total > 0 ? `${stats.wins}V · ${stats.losses}D (${stats.winrate}% WR)` : "Sem jogos no histórico";
+      const isSelected = m.id === active.id;
+      const splashUrl = getChampionSplashUrl(m.champion);
+      const recordText = stats.total > 0
+        ? `${stats.wins}V · ${stats.losses}D (${stats.winrate}% WR)`
+        : "Sem jogos no histórico";
+
       return `
-        <button type="button" class="hero-slide ${m.id === selectedMatchupId ? "active" : ""}" data-action="select" data-id="${escapeHtml(m.id)}">
-          <img class="hero-slide-bg" src="${escapeHtml(splash)}" alt="${escapeHtml(m.champion)}" loading="lazy" />
+        <button
+          type="button"
+          class="hero-slide ${isSelected ? "active" : ""}"
+          data-action="select"
+          data-id="${escapeHtml(m.id)}"
+        >
+          ${splashUrl ? `<img class="hero-slide-bg" src="${escapeHtml(splashUrl)}" alt="${escapeHtml(m.champion)}" loading="lazy" />` : ""}
           <div class="hero-slide-overlay"></div>
           <div class="hero-slide-content">
             <div class="hero-slide-kicker">
               ${renderDifficultyPill(m.difficulty)}
-              <span>${escapeHtml(wrText)}</span>
+              <span>${escapeHtml(recordText)}</span>
             </div>
             <div class="hero-slide-title">${escapeHtml(m.champion)}</div>
-            <div class="hero-slide-sub">${escapeHtml(m.setup || "Clique para ver dicas, melhores runas e itens")}</div>
+            <div class="hero-slide-sub">${escapeHtml(m.setup || "Sem setup definido")}</div>
             <span class="hero-slide-cta">Ver runas, dicas & itens →</span>
           </div>
         </button>
@@ -1016,15 +1036,24 @@ function renderMatchups() {
     })
     .join("");
 
-  const active = filtered.find((m) => m.id === selectedMatchupId) || filtered[0];
+  // 3. Painel de Detalhes abaixo do Carrossel (Notas em tópicos com barra dourada)
   const activeStats = getMatchupStats(active.champion);
+  const noteLines = String(active.plan || "")
+    .split("\n")
+    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+    .filter(Boolean);
+
+  const notesHtml = noteLines.length > 0
+    ? `<ul class="detail-notes-list">${noteLines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
+    : `<div class="setup-text">Sem notas registradas para esta matchup.</div>`;
+
   matchupDetail.innerHTML = `
     <div class="expand-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div class="detail-header">
         <div class="champ-cell">
           ${renderPortrait(active.champion)}
           <div>
-            <div style="font-size:1.05rem;">${escapeHtml(active.champion)}</div>
+            <div style="font-size:1.15rem; font-weight:700;">${escapeHtml(active.champion)}</div>
             <div class="champ-card-meta">${activeStats.wins}V · ${activeStats.losses}D${active.setup ? ` · ${escapeHtml(active.setup)}` : ""}</div>
           </div>
         </div>
@@ -1034,7 +1063,10 @@ function renderMatchups() {
           <button type="button" class="btn-danger" data-action="delete-matchup" data-id="${escapeHtml(active.id)}">Excluir</button>
         </div>
       </div>
-      <div class="expand-plan">${escapeHtml(active.plan)}</div>
+      <div>
+        <div class="detail-notes-label">Plano de rota & dicas</div>
+        ${notesHtml}
+      </div>
     </div>
   `;
 }
