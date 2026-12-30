@@ -2150,3 +2150,48 @@ button:hover {
   color: #ead9b7;
   font-weight: 600;
 }
+/* Caixa de detalhes da matchup (mais aproximada e legível) */
+.matchup-detail {
+  border-color: rgba(155, 89, 255, 0.45);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.matchup-detail-header {
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+}
+
+/* Foto do campeão maior */
+.matchup-detail-header img,
+.matchup-detail .champ-initials {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+
+/* Nome do campeão (ex: Ahri) */
+.matchup-detail-title,
+.matchup-detail h3 {
+  font-size: 1.75rem;
+}
+
+/* Texto do setup / winrate logo abaixo do nome */
+.matchup-detail .meta-line,
+.matchup-detail-subtitle {
+  font-size: 1.02rem;
+}
+
+/* Texto das dicas ("Punir quando errar Q ou E...") */
+.matchup-detail-body,
+.matchup-detail .expand-plan {
+  font-size: 1.25rem;
+  line-height: 1.75;
+  margin-top: 16px;
+}
+
+/* Botões (+ Partida, Editar, Excluir) um pouco maiores */
+.matchup-detail button {
+  font-size: 0.95rem;
+  padding: 8px 16px;
+}
