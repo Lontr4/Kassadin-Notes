@@ -2376,3 +2376,129 @@ button:hover {
     font-size: 1.7rem;
   }
 }
+/* =========================================================
+   HISTÓRICO: KASSADIN VS OPONENTE & RUNAS
+   ========================================================= */
+.vs-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ead9b7;
+  background: rgba(234, 217, 183, 0.12);
+  border: 1px solid rgba(234, 217, 183, 0.3);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.hist-rune-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.hist-rune-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.hist-perks-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.hist-perk-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.hist-perk-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
+}
+
+.hist-perk-icon.keystone {
+  width: 28px;
+  height: 28px;
+}
+
+/* =========================================================
+   MATCHUPS: SELETOR VISUAL DE SPELLS
+   ========================================================= */
+.spell-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spell-pick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  transition: all 0.14s ease;
+}
+
+.spell-pick-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.spell-pick-btn.active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.1);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.22);
+}
+
+.spell-pick-btn img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  object-fit: cover;
+  display: block;
+}
+
+.matchup-spells-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.matchup-spell-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  object-fit: cover;
+  display: block;
+}

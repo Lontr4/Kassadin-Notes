@@ -21,6 +21,96 @@ const RUNE_ICONS = {
   "Calçados Mágicos": `${RUNE_ICON_BASE}/Inspiration/MagicalFootwear/MagicalFootwear.png`
 };
 
+const SUMMONER_SPELL_OPTIONS = [
+  { id: "SummonerFlash", label: "Flash" },
+  { id: "SummonerDot", label: "Ignite" },
+  { id: "SummonerTeleport", label: "TP" },
+  { id: "SummonerBarrier", label: "Barrier" },
+  { id: "SummonerBoost", label: "Cleanse" },
+  { id: "SummonerExhaust", label: "Exhaust" },
+  { id: "SummonerHaste", label: "Ghost" },
+  { id: "SummonerHeal", label: "Heal" }
+];
+
+let selectedMatchupSpells = ["SummonerFlash", "SummonerDot"];
+
+function parseSpellsFromSetup(setupStr) {
+  const s = String(setupStr || "").toLowerCase();
+  const found = [];
+  if (s.includes("flash")) found.push("SummonerFlash");
+  if (s.includes("ignite")) found.push("SummonerDot");
+  if (s.includes("teleport") || /\btp\b/.test(s)) found.push("SummonerTeleport");
+  if (s.includes("barrier") || s.includes("barreira")) found.push("SummonerBarrier");
+  if (s.includes("cleanse") || s.includes("purificar")) found.push("SummonerBoost");
+  if (s.includes("exhaust") || s.includes("exaust")) found.push("SummonerExhaust");
+  if (s.includes("ghost") || s.includes("fantasma")) found.push("SummonerHaste");
+  if (s.includes("heal") || s.includes("curar")) found.push("SummonerHeal");
+  return found.slice(0, 2);
+}
+
+function getMatchupSpells(m) {
+  if (Array.isArray(m?.spells) && m.spells.length > 0) return m.spells.slice(0, 2);
+  const parsed = parseSpellsFromSetup(m?.setup);
+  return parsed.length > 0 ? parsed : ["SummonerFlash", "SummonerDot"];
+}
+
+function renderMatchupSpellsInline(spells) {
+  if (!Array.isArray(spells) || spells.length === 0) return "";
+  return `
+    <span class="matchup-spells-inline">
+      ${spells.map((sp) => `<img class="matchup-spell-mini" src="${getSpellIconUrl(sp)}" alt="${escapeHtml(sp)}" title="${escapeHtml(SUMMONER_SPELL_OPTIONS.find((o) => o.id === sp)?.label || sp)}" loading="lazy" />`).join("")}
+    </span>
+  `;
+}
+
+function renderSpellPicker() {
+  const picker = document.getElementById("matchupSpellPicker");
+  const hidden = document.getElementById("matchupSpellsInput");
+  if (!picker) return;
+  if (hidden) hidden.value = selectedMatchupSpells.join(",");
+
+  picker.innerHTML = SUMMONER_SPELL_OPTIONS.map((sp) => {
+    const isActive = selectedMatchupSpells.includes(sp.id);
+    return `
+      <button type="button" class="spell-pick-btn ${isActive ? "active" : ""}" data-spell-pick="${sp.id}">
+        <img src="${getSpellIconUrl(sp.id)}" alt="${escapeHtml(sp.label)}" loading="lazy" />
+        <span>${escapeHtml(sp.label)}</span>
+      </button>
+    `;
+  }).join("");
+}
+
+function syncSpellsTextIntoSetup() {
+  const input = document.getElementById("matchupSetupInput");
+  if (!input) return;
+  const labels = selectedMatchupSpells
+    .map((id) => SUMMONER_SPELL_OPTIONS.find((o) => o.id === id)?.label || id)
+    .join(" + ");
+  const parts = input.value.split("·").map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 0 && /flash|ignite|tp|teleport|barrier|cleanse|exhaust|ghost|heal/i.test(parts[0])) {
+    parts[0] = labels;
+  } else {
+    parts.unshift(labels);
+  }
+  input.value = parts.join(" · ");
+}
+
+document.getElementById("matchupSpellPicker")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-spell-pick]");
+  if (!btn) return;
+  const spId = btn.dataset.spellPick;
+  if (selectedMatchupSpells.includes(spId)) {
+    if (selectedMatchupSpells.length > 1) {
+      selectedMatchupSpells = selectedMatchupSpells.filter((x) => x !== spId);
+    }
+  } else {
+    if (selectedMatchupSpells.length >= 2) selectedMatchupSpells.shift();
+    selectedMatchupSpells.push(spId);
+  }
+  renderSpellPicker();
+  syncSpellsTextIntoSetup();
+});
+
 const DEFAULT_RUNE_PRESETS = [
   {
     id: "r_elec",
@@ -239,7 +329,7 @@ async function syncHistoryFromJson() {
       const mId = String(item.matchId || "").trim().toLowerCase();
       if (mId && byMatchId.has(mId)) {
         const cur = byMatchId.get(mId);
-        if (!cur.laning && item.laning) {
+        if ((!cur.laning && item.laning) || (!cur.perks && item.perks)) {
           Object.assign(cur, item);
           changed++;
         }
@@ -324,6 +414,7 @@ const defaultData = {
       id: "m1",
       champion: "Yone",
       difficulty: "Skill",
+      spells: ["SummonerFlash", "SummonerDot"],
       setup: "Flash + Ignite · Eletrocutar",
       plan: "• Respeitar Q3 antes do 6.\n• Troca curta quando E entrar em cooldown.\n• Após Malevolência, acompanhar side/trades.",
       updatedAt: new Date().toLocaleDateString("pt-PT")
@@ -332,6 +423,7 @@ const defaultData = {
       id: "m2",
       champion: "Ahri",
       difficulty: "Fácil",
+      spells: ["SummonerFlash", "SummonerDot"],
       setup: "Flash + Ignite · Eletrocutar",
       plan: "• Punir quando errar Q ou E.\n• No 6, guardar R para desviar do Charm.",
       updatedAt: new Date().toLocaleDateString("pt-PT")
@@ -340,6 +432,7 @@ const defaultData = {
       id: "m3",
       champion: "Zed",
       difficulty: "Difícil",
+      spells: ["SummonerFlash", "SummonerDot"],
       setup: "Flash + Ignite · Eletrocutar",
       plan: "• Evitar Q grátis no early; pegar XP.\n• Punir janela sem W.",
       updatedAt: new Date().toLocaleDateString("pt-PT")
@@ -348,6 +441,7 @@ const defaultData = {
       id: "m4",
       champion: "Akshan",
       difficulty: "Dodge/Ban",
+      spells: ["SummonerFlash", "SummonerTeleport"],
       setup: "Flash + TP · Fleet / Osso Revestido",
       plan: "• Pressão forte nos níveis 1–5.\n• Priorizar XP sem perder metade da HP por 1 CS.",
       updatedAt: new Date().toLocaleDateString("pt-PT")
@@ -665,6 +759,34 @@ function renderMatchVisualizer(h) {
     `;
   }
 
+  const perkGroup = h.perks || null;
+  let perksHtml = `
+    <div class="rune-sub-pill" style="margin-top:2px;">
+      ${renderRuneIcon(h.rune, true)}
+      <span>${escapeHtml(h.rune || "—")}</span>
+    </div>
+  `;
+  if (perkGroup && Array.isArray(perkGroup.primary) && runesReforged.length > 0) {
+    const pIcons = perkGroup.primary.map((pid, idx) => {
+      const obj = getRuneObjById(pid);
+      if (!obj) return "";
+      return `<img class="hist-perk-icon ${idx === 0 ? "keystone" : ""}" src="${DDRAGON_BASE}/cdn/img/${obj.icon}" alt="${escapeHtml(obj.name)}" title="${escapeHtml(obj.name)}" loading="lazy" />`;
+    }).join("");
+    const sIcons = (perkGroup.secondary || []).map((sid) => {
+      const obj = getRuneObjById(sid);
+      if (!obj) return "";
+      return `<img class="hist-perk-icon" src="${DDRAGON_BASE}/cdn/img/${obj.icon}" alt="${escapeHtml(obj.name)}" title="${escapeHtml(obj.name)}" loading="lazy" />`;
+    }).join("");
+    if (pIcons || sIcons) {
+      perksHtml = `
+        <div class="hist-perks-grid">
+          ${pIcons ? `<div class="hist-perk-group">${pIcons}</div>` : ""}
+          ${sIcons ? `<div class="hist-perk-group">${sIcons}</div>` : ""}
+        </div>
+      `;
+    }
+  }
+
   return `
     <div class="match-viz">
       <div class="viz-card">
@@ -678,7 +800,7 @@ function renderMatchVisualizer(h) {
       <div class="viz-grid">
         <div class="viz-card">
           <div class="viz-card-head">
-            <span class="viz-title">Skills & Feitiços</span>
+            <span class="viz-title">Skills, Feitiços & Runas</span>
           </div>
           <div class="skills-layout">
             <div class="skills-left">
@@ -689,11 +811,8 @@ function renderMatchVisualizer(h) {
                 </div>
               </div>
               <div>
-                <div class="viz-sublabel">Runa Principal</div>
-                <div class="rune-sub-pill" style="margin-top:2px;">
-                  ${renderRuneIcon(h.rune, true)}
-                  <span>${escapeHtml(h.rune || "—")}</span>
-                </div>
+                <div class="viz-sublabel">Runas da Partida</div>
+                ${perksHtml}
               </div>
             </div>
             <div class="skill-order-wrap">
@@ -941,7 +1060,6 @@ function renderMatchups() {
     return;
   }
 
-  // 1. Vista de Lista (Tabela)
   matchupsTableBody.innerHTML = filtered
     .map((m) => {
       const stats = getMatchupStats(m.champion);
@@ -968,7 +1086,9 @@ function renderMatchups() {
             </div>
           </td>
           <td>${renderDifficultyPill(m.difficulty)}</td>
-          <td><span class="setup-text">${escapeHtml(m.setup || "—")}</span></td>
+          <td>
+            <span class="setup-text">${renderMatchupSpellsInline(getMatchupSpells(m))}${escapeHtml(m.setup || "—")}</span>
+          </td>
           <td><span class="record-mono">${recordText}</span></td>
           <td class="col-right"><span class="chev">▾</span></td>
         </tr>
@@ -1001,7 +1121,6 @@ function renderMatchups() {
     })
     .join("");
 
-  // 2. Vista de Cards (Carrossel Vertical)
   const active = filtered.find((m) => m.id === selectedMatchupId) || filtered[0];
   selectedMatchupId = active.id;
 
@@ -1029,7 +1148,7 @@ function renderMatchups() {
               <span>${escapeHtml(recordText)}</span>
             </div>
             <div class="hero-slide-title">${escapeHtml(m.champion)}</div>
-            <div class="hero-slide-sub">${escapeHtml(m.setup || "Sem setup definido")}</div>
+            <div class="hero-slide-sub">${renderMatchupSpellsInline(getMatchupSpells(m))}${escapeHtml(m.setup || "Sem setup definido")}</div>
             <span class="hero-slide-cta" data-action="open-page" data-id="${escapeHtml(m.id)}">Ver runas, dicas & itens →</span>
           </div>
         </button>
@@ -1037,7 +1156,6 @@ function renderMatchups() {
     })
     .join("");
 
-  // 3. Painel de Detalhes abaixo do Carrossel (Notas em tópicos com barra dourada)
   const activeStats = getMatchupStats(active.champion);
   const noteLines = String(active.plan || "")
     .split("\n")
@@ -1097,7 +1215,7 @@ function renderHistory() {
   historyCount.textContent = String(filtered.length);
 
   if (filtered.length === 0) {
-    historyTableBody.innerHTML = `<tr><td colspan="5" class="empty-cell">Nenhuma partida registrada.</td></tr>`;
+    historyTableBody.innerHTML = `<tr><td colspan="6" class="empty-cell">Nenhuma partida registrada.</td></tr>`;
     return;
   }
 
@@ -1108,7 +1226,11 @@ function renderHistory() {
       const acc = getAccountByKey(h.account);
       const nick = acc ? acc.nick : (h.account || "—");
       const regionTag = acc ? (acc.region || acc.serverLabel || "").slice(0, 2).toUpperCase() : "";
-      const subNote = [h.rune, h.note].filter(Boolean).join(" · ");
+
+      const subStyleObj = h.perks?.subStyle ? getRuneTreeById(h.perks.subStyle) : null;
+      const subTreeIcon = subStyleObj
+        ? `<img class="rune-icon-sm" src="${DDRAGON_BASE}/cdn/img/${subStyleObj.icon}" alt="${escapeHtml(subStyleObj.name)}" title="${escapeHtml(subStyleObj.name)}" />`
+        : "";
 
       return `
         <tr class="history-row ${isWin ? "is-win" : "is-loss"} ${isExpanded ? "expanded" : ""}" data-action="toggle-history" data-id="${escapeHtml(h.id)}">
@@ -1119,12 +1241,23 @@ function renderHistory() {
             </div>
           </td>
           <td>
-            <div class="champ-cell">
+            <div class="vs-cell">
+              ${renderPortrait("Kassadin", "sm")}
+              <span class="vs-badge">VS</span>
               ${renderPortrait(h.champion)}
               <div class="hist-champ-info">
                 <span class="hist-champ-name">${escapeHtml(h.champion)}</span>
-                ${subNote ? `<span class="hist-note">${escapeHtml(subNote)}</span>` : ""}
+                ${h.note ? `<span class="hist-note">${escapeHtml(h.note)}</span>` : ""}
               </div>
+            </div>
+          </td>
+          <td>
+            <div class="hist-rune-cell">
+              <span class="hist-rune-icons">
+                ${renderRuneIcon(h.rune, true)}
+                ${subTreeIcon}
+              </span>
+              <span>${escapeHtml(h.rune || "—")}</span>
             </div>
           </td>
           <td>
@@ -1148,7 +1281,7 @@ function renderHistory() {
           isExpanded
             ? `
           <tr class="expand-row">
-            <td colspan="5">${renderMatchVisualizer(h)}</td>
+            <td colspan="6">${renderMatchVisualizer(h)}</td>
           </tr>
         `
             : ""
@@ -1157,12 +1290,14 @@ function renderHistory() {
     })
     .join("");
 }
+
 function getNoteCategoryClass(cat) {
   if (cat === "Build & Runas") return "cat-build";
   if (cat === "Early Game") return "cat-early";
   if (cat === "Macro & Waves") return "cat-macro";
   return "cat-tips";
 }
+
 function renderNotes() {
   const query = noteSearchInput.value.trim().toLowerCase();
   const filtered = data.notes.filter((n) => {
@@ -1220,6 +1355,7 @@ function renderNotes() {
     })
     .join("");
 }
+
 function renderAll() {
   renderAccountHeader();
   renderMatchups();
@@ -1255,6 +1391,8 @@ function openEditMatchup(id) {
   document.getElementById("matchupDifficultyInput").value = m.difficulty;
   document.getElementById("matchupSetupInput").value = m.setup || "";
   document.getElementById("matchupPlanInput").value = m.plan;
+  selectedMatchupSpells = getMatchupSpells(m);
+  renderSpellPicker();
   matchupModal.classList.add("open");
 }
 
@@ -1269,7 +1407,6 @@ function openEditNote(id) {
   noteModal.classList.add("open");
 }
 
-
 function openMatchupPage(id) {
   const m = data.matchups.find((x) => x.id === id);
   if (!m) return;
@@ -1279,7 +1416,6 @@ function openMatchupPage(id) {
   const pageActions = document.getElementById("matchupPageActions");
   if (!pageView || !pageContent || !pageActions) return;
 
-  // Esconde todas as outras views e abre a página dedicada da matchup
   document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
   pageView.classList.add("active");
 
@@ -1298,7 +1434,6 @@ function openMatchupPage(id) {
     ? `<ul class="mp-notes-list">${noteLines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
     : `<p class="setup-text">Sem dicas cadastradas para esta matchup ainda.</p>`;
 
-  // Tenta encontrar a runa correspondente nos presets salvos
   const setupLower = String(m.setup || "").toLowerCase();
   const matchedRune = runePresets.find((r) => setupLower.includes(r.name.toLowerCase()));
 
@@ -1325,7 +1460,6 @@ function openMatchupPage(id) {
     runeHtml = `<p class="setup-text">Configure o nome da runa no Setup (ex: Eletrocutar, Agilidade nos Pés) para ver o detalhamento automático.</p>`;
   }
 
-  // Histórico recente contra este campeão
   const champLower = m.champion.toLowerCase();
   const recent = getScopedHistory()
     .filter((h) => String(h.champion || "").toLowerCase() === champLower)
@@ -1382,7 +1516,7 @@ function openMatchupPage(id) {
 
       <div class="mp-card">
         <div class="mp-card-title">Setup, Runas & Itens</div>
-        <div class="mp-setup-text">${escapeHtml(m.setup || "Sem setup definido")}</div>
+        <div class="mp-setup-text">${renderMatchupSpellsInline(getMatchupSpells(m))}${escapeHtml(m.setup || "Sem setup definido")}</div>
         ${runeHtml}
       </div>
     </div>
@@ -1853,6 +1987,8 @@ newBtn.addEventListener("click", () => {
     document.getElementById("matchupDifficultyInput").value = "Skill";
     document.getElementById("matchupSetupInput").value = "Flash + Ignite · Eletrocutar";
     document.getElementById("matchupPlanInput").value = "";
+    selectedMatchupSpells = ["SummonerFlash", "SummonerDot"];
+    renderSpellPicker();
     matchupModal.classList.add("open");
   } else if (activeTab === "history") {
     openQuickHistory("");
@@ -1873,6 +2009,7 @@ document.getElementById("matchupForm").addEventListener("submit", (e) => {
     id: id || "m" + Date.now(),
     champion: document.getElementById("matchupChampInput").value.trim(),
     difficulty: document.getElementById("matchupDifficultyInput").value,
+    spells: [...selectedMatchupSpells],
     setup: document.getElementById("matchupSetupInput").value.trim(),
     plan: document.getElementById("matchupPlanInput").value.trim(),
     updatedAt: new Date().toLocaleDateString("pt-PT")

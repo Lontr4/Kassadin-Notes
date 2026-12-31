@@ -120,7 +120,7 @@
                 <th>Campeão</th>
                 <th>Dificuldade</th>
                 <th>Setup</th>
-                <th>Recorde</th>
+                <th>Histórico</th>
                 <th class="col-right"></th>
               </tr>
             </thead>
@@ -138,7 +138,6 @@
         <div class="detail-drawer" id="matchupDetail"></div>
       </div>
     </section>
-
 
     <!-- Tela dedicada da Matchup -->
     <section id="matchupPageView" class="view-section">
@@ -159,7 +158,6 @@
         <button type="button" class="btn-ghost" id="toggleBuildTesterBtn">Testador de build ▾</button>
       </div>
 
-      <!-- Testador de Build (discreto e recolhível) -->
       <div id="buildTesterDrawer" class="panel build-tester hidden">
         <div class="panel-head">
           <div>
@@ -227,6 +225,8 @@
         <div class="build-tester-output" id="buildTesterOutput"></div>
       </div>
 
+      <div id="runeVisualizerMount" class="viz-mount"></div>
+
       <div class="panel">
         <div class="panel-head">
           <div>
@@ -273,7 +273,8 @@
             <thead>
               <tr>
                 <th>Conta</th>
-                <th>Oponente</th>
+                <th>Confronto</th>
+                <th>Runa</th>
                 <th>Resultado</th>
                 <th>Data / ID</th>
                 <th class="col-right"></th>
@@ -427,6 +428,13 @@
             <option value="Dodge/Ban">Dodge/Ban</option>
           </select>
         </div>
+
+        <div class="form-group">
+          <label>Feitiços de Invocador (escolha 2)</label>
+          <div class="spell-picker" id="matchupSpellPicker"></div>
+          <input type="hidden" id="matchupSpellsInput" value="SummonerFlash,SummonerDot" />
+        </div>
+
         <div class="form-group">
           <label for="matchupSetupInput">Setup (Feitiços / Runas / 1.º item)</label>
           <input type="text" id="matchupSetupInput" placeholder="Ex: Flash + Ignite · Eletrocutar · Malevolência" />
@@ -477,66 +485,63 @@
     </div>
   </div>
 
- <!-- Modal: Editar Página de Runa (estilo cliente do LoL) -->
-<div class="modal-backdrop" id="runeModal">
-  <div class="modal modal-runes">
-    <div class="modal-head">
-      <h2 id="runeModalTitle">Editar Página de Runa</h2>
-      <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+  <!-- Modal: Editar Página de Runa (estilo cliente do LoL) -->
+  <div class="modal-backdrop" id="runeModal">
+    <div class="modal modal-runes">
+      <div class="modal-head">
+        <h2 id="runeModalTitle">Editar Página de Runa</h2>
+        <button type="button" class="icon-close cancel-modal" aria-label="Fechar">✕</button>
+      </div>
+
+      <form id="runeForm">
+        <input type="hidden" id="runeEditId" />
+
+        <div class="rune-builder">
+          <div class="rb-col">
+            <div class="rb-col-head">
+              <span class="rb-label">Primária</span>
+              <div class="rb-tree-tabs" id="rbPrimaryTabs"></div>
+            </div>
+            <div class="rb-rows" id="rbPrimaryRows"></div>
+          </div>
+
+          <div class="rb-col">
+            <div class="rb-col-head">
+              <span class="rb-label">Secundária (escolha 2)</span>
+              <div class="rb-tree-tabs" id="rbSecondaryTabs"></div>
+            </div>
+            <div class="rb-rows" id="rbSecondaryRows"></div>
+
+            <div class="rb-shards-wrap">
+              <span class="rb-label">Fragmentos</span>
+              <div class="rb-shards" id="rbShardsRows"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rb-notes">
+          <div class="form-group">
+            <label for="runeEditName">Nome da página</label>
+            <input type="text" id="runeEditName" required placeholder="Ex: Eletrocutar (Kill Pressure)" />
+          </div>
+          <div class="form-group">
+            <label for="runeEditWhen">Quando usar (matchups)</label>
+            <input type="text" id="runeEditWhen" placeholder="Ex: Ahri, Yone, magos imóveis" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="runeEditEffect">O que ela faz (efeito prático)</label>
+          <textarea id="runeEditEffect" style="min-height:70px;" placeholder="Descreva o efeito prático no Kassadin..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
+          <button type="submit" class="btn-solid">Salvar Página</button>
+        </div>
+      </form>
     </div>
-
-    <form id="runeForm">
-      <input type="hidden" id="runeEditId" />
-
-      <div class="rune-builder">
-        <!-- Coluna Esquerda: Árvore Primária -->
-        <div class="rb-col">
-          <div class="rb-col-head">
-            <span class="rb-label">Primária</span>
-            <div class="rb-tree-tabs" id="rbPrimaryTabs"></div>
-          </div>
-          <div class="rb-rows" id="rbPrimaryRows"></div>
-        </div>
-
-        <!-- Coluna Direita: Árvore Secundária + Fragmentos -->
-        <div class="rb-col">
-          <div class="rb-col-head">
-            <span class="rb-label">Secundária (escolha 2)</span>
-            <div class="rb-tree-tabs" id="rbSecondaryTabs"></div>
-          </div>
-          <div class="rb-rows" id="rbSecondaryRows"></div>
-
-          <div class="rb-shards-wrap">
-            <span class="rb-label">Fragmentos</span>
-            <div class="rb-shards" id="rbShardsRows"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Notas rápidas -->
-      <div class="rb-notes">
-        <div class="form-group">
-          <label for="runeEditName">Nome da página</label>
-          <input type="text" id="runeEditName" required placeholder="Ex: Eletrocutar (Kill Pressure)" />
-        </div>
-        <div class="form-group">
-          <label for="runeEditWhen">Quando usar (matchups)</label>
-          <input type="text" id="runeEditWhen" placeholder="Ex: Ahri, Yone, magos imóveis" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="runeEditEffect">O que ela faz (efeito prático)</label>
-        <textarea id="runeEditEffect" style="min-height:70px;" placeholder="Descreva o efeito prático no Kassadin..."></textarea>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost cancel-modal">Cancelar</button>
-        <button type="submit" class="btn-solid">Salvar Página</button>
-      </div>
-    </form>
   </div>
-</div>
 
   <script src="script.js"></script>
 </body>
