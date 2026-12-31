@@ -760,12 +760,8 @@ function renderMatchVisualizer(h) {
   }
 
   const perkGroup = h.perks || null;
-  let perksHtml = `
-    <div class="rune-sub-pill" style="margin-top:2px;">
-      ${renderRuneIcon(h.rune, true)}
-      <span>${escapeHtml(h.rune || "—")}</span>
-    </div>
-  `;
+  let perksHtml = "";
+
   if (perkGroup && Array.isArray(perkGroup.primary) && runesReforged.length > 0) {
     const pIcons = perkGroup.primary.map((pid, idx) => {
       const obj = getRuneObjById(pid);
@@ -777,11 +773,46 @@ function renderMatchVisualizer(h) {
       if (!obj) return "";
       return `<img class="hist-perk-icon" src="${DDRAGON_BASE}/cdn/img/${obj.icon}" alt="${escapeHtml(obj.name)}" title="${escapeHtml(obj.name)}" loading="lazy" />`;
     }).join("");
-    if (pIcons || sIcons) {
+
+    perksHtml = `
+      <div class="hist-perks-grid">
+        ${pIcons ? `<div class="hist-perk-group">${pIcons}</div>` : ""}
+        ${sIcons ? `<div class="hist-perk-group">${sIcons}</div>` : ""}
+      </div>
+    `;
+  } else {
+    const preset = runePresets.find(
+      (r) => r.name.toLowerCase() === String(h.rune || "").toLowerCase()
+    );
+    if (preset) {
+      const pList = [preset.name, ...(preset.minors || [])];
+      const sList = preset.secondary || [];
       perksHtml = `
         <div class="hist-perks-grid">
-          ${pIcons ? `<div class="hist-perk-group">${pIcons}</div>` : ""}
-          ${sIcons ? `<div class="hist-perk-group">${sIcons}</div>` : ""}
+          <div class="hist-perk-group">
+            ${pList.map((name, idx) => {
+              const url = RUNE_ICONS[name];
+              return url
+                ? `<img class="hist-perk-icon ${idx === 0 ? "keystone" : ""}" src="${url}" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" loading="lazy" />`
+                : "";
+            }).join("")}
+          </div>
+          ${sList.length > 0 ? `
+          <div class="hist-perk-group">
+            ${sList.map((name) => {
+              const url = RUNE_ICONS[name];
+              return url
+                ? `<img class="hist-perk-icon" src="${url}" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" loading="lazy" />`
+                : "";
+            }).join("")}
+          </div>` : ""}
+        </div>
+      `;
+    } else {
+      perksHtml = `
+        <div class="rune-sub-pill" style="margin-top:2px;">
+          ${renderRuneIcon(h.rune, true)}
+          <span>${escapeHtml(h.rune || "—")}</span>
         </div>
       `;
     }
@@ -801,6 +832,11 @@ function renderMatchVisualizer(h) {
         <div class="viz-card">
           <div class="viz-card-head">
             <span class="viz-title">Skills, Feitiços & Runas</span>
+            <div class="vs-cell" style="gap:6px;">
+              ${renderPortrait("Kassadin", "sm")}
+              <span class="vs-badge">VS</span>
+              ${renderPortrait(h.champion, "sm")}
+            </div>
           </div>
           <div class="skills-layout">
             <div class="skills-left">
