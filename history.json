@@ -1,5 +1,343 @@
 [
   {
+    "id": "auto_JP1_621144948",
+    "matchId": "JP1_621144948",
+    "account": "acc2",
+    "champion": "Lissandra",
+    "result": "win",
+    "rune": "Eletrocutar",
+    "note": "KDA 3/2/8 (auto)",
+    "playedAt": "31/12/2026",
+    "timestamp": 1798688620494,
+    "durationMin": 16,
+    "summoners": [
+      "SummonerFlash",
+      "SummonerDot"
+    ],
+    "items": [
+      1056,
+      3118,
+      1082,
+      3175,
+      3070,
+      3802
+    ],
+    "buildPath": [
+      {
+        "id": 1056,
+        "min": 0
+      },
+      {
+        "id": 1026,
+        "min": 5
+      },
+      {
+        "id": 1082,
+        "min": 5
+      },
+      {
+        "id": 1001,
+        "min": 6
+      },
+      {
+        "id": 3070,
+        "min": 8
+      },
+      {
+        "id": 1052,
+        "min": 8
+      },
+      {
+        "id": 3802,
+        "min": 10
+      },
+      {
+        "id": 3118,
+        "min": 11
+      },
+      {
+        "id": 3020,
+        "min": 12
+      },
+      {
+        "id": 3802,
+        "min": 15
+      }
+    ],
+    "skillOrder": [
+      "Q",
+      "W",
+      "E",
+      "E",
+      "E",
+      "R",
+      "E",
+      "W",
+      "E",
+      "W",
+      "R"
+    ],
+    "perks": {
+      "primaryStyle": 8100,
+      "primary": [
+        8112,
+        8143,
+        8140,
+        8106
+      ],
+      "subStyle": 8000,
+      "secondary": [
+        8299,
+        8009
+      ]
+    },
+    "laning": {
+      "meGold": 6280,
+      "oppGold": 5435,
+      "goldDiff": 845,
+      "meCs": 117,
+      "oppCs": 109,
+      "csDiff": 8,
+      "meXp": 7643,
+      "oppXp": 6607,
+      "xpDiff": 1036,
+      "meDmg": 9000,
+      "oppDmg": 6790
+    }
+  },
+  {
+    "id": "auto_JP1_621142498",
+    "matchId": "JP1_621142498",
+    "account": "acc2",
+    "champion": "Sylas",
+    "result": "win",
+    "rune": "Eletrocutar",
+    "note": "KDA 7/0/2 (auto)",
+    "playedAt": "31/12/2026",
+    "timestamp": 1798686833774,
+    "durationMin": 19,
+    "summoners": [
+      "SummonerFlash",
+      "SummonerDot"
+    ],
+    "items": [
+      1056,
+      3118,
+      3041,
+      3070,
+      3175,
+      3108
+    ],
+    "buildPath": [
+      {
+        "id": 1026,
+        "min": 5
+      },
+      {
+        "id": 1082,
+        "min": 5
+      },
+      {
+        "id": 2031,
+        "min": 5
+      },
+      {
+        "id": 3070,
+        "min": 6
+      },
+      {
+        "id": 1001,
+        "min": 6
+      },
+      {
+        "id": 1052,
+        "min": 9
+      },
+      {
+        "id": 3802,
+        "min": 10
+      },
+      {
+        "id": 3118,
+        "min": 12
+      },
+      {
+        "id": 3020,
+        "min": 14
+      },
+      {
+        "id": 1052,
+        "min": 14
+      },
+      {
+        "id": 3108,
+        "min": 16
+      },
+      {
+        "id": 3041,
+        "min": 18
+      }
+    ],
+    "skillOrder": [
+      "Q",
+      "W",
+      "E",
+      "E",
+      "E",
+      "R",
+      "E",
+      "W",
+      "E",
+      "W",
+      "R",
+      "W",
+      "W"
+    ],
+    "perks": {
+      "primaryStyle": 8100,
+      "primary": [
+        8112,
+        8143,
+        8140,
+        8106
+      ],
+      "subStyle": 8000,
+      "secondary": [
+        8299,
+        8009
+      ]
+    },
+    "laning": {
+      "meGold": 6019,
+      "oppGold": 5101,
+      "goldDiff": 918,
+      "meCs": 106,
+      "oppCs": 124,
+      "csDiff": -18,
+      "meXp": 7658,
+      "oppXp": 6846,
+      "xpDiff": 812,
+      "meDmg": 16610,
+      "oppDmg": 9040
+    }
+  },
+  {
+    "id": "auto_JP1_621137444",
+    "matchId": "JP1_621137444",
+    "account": "acc2",
+    "champion": "Xerath",
+    "result": "loss",
+    "rune": "Eletrocutar",
+    "note": "KDA 8/9/3 (auto)",
+    "playedAt": "31/12/2026",
+    "timestamp": 1798683287351,
+    "durationMin": 23,
+    "summoners": [
+      "SummonerFlash",
+      "SummonerTeleport"
+    ],
+    "items": [
+      1082,
+      3040,
+      3118,
+      3175,
+      3145,
+      1058
+    ],
+    "buildPath": [
+      {
+        "id": 3118,
+        "min": 10
+      },
+      {
+        "id": 3020,
+        "min": 12
+      },
+      {
+        "id": 2022,
+        "min": 12
+      },
+      {
+        "id": 1027,
+        "min": 13
+      },
+      {
+        "id": 2022,
+        "min": 13
+      },
+      {
+        "id": 3108,
+        "min": 15
+      },
+      {
+        "id": 3802,
+        "min": 18
+      },
+      {
+        "id": 3003,
+        "min": 19
+      },
+      {
+        "id": 1052,
+        "min": 20
+      },
+      {
+        "id": 1052,
+        "min": 20
+      },
+      {
+        "id": 3145,
+        "min": 22
+      },
+      {
+        "id": 1058,
+        "min": 22
+      }
+    ],
+    "skillOrder": [
+      "Q",
+      "W",
+      "E",
+      "E",
+      "E",
+      "R",
+      "E",
+      "W",
+      "E",
+      "W",
+      "R",
+      "W",
+      "W"
+    ],
+    "perks": {
+      "primaryStyle": 8100,
+      "primary": [
+        8112,
+        8143,
+        8140,
+        8106
+      ],
+      "subStyle": 8000,
+      "secondary": [
+        8299,
+        8009
+      ]
+    },
+    "laning": {
+      "meGold": 5907,
+      "oppGold": 6237,
+      "goldDiff": -330,
+      "meCs": 93,
+      "oppCs": 105,
+      "csDiff": -12,
+      "meXp": 6939,
+      "oppXp": 7232,
+      "xpDiff": -293,
+      "meDmg": 13878,
+      "oppDmg": 24416
+    }
+  },
+  {
     "id": "auto_JP1_621107044",
     "matchId": "JP1_621107044",
     "account": "acc2",
