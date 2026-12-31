@@ -2502,3 +2502,121 @@ button:hover {
   object-fit: cover;
   display: block;
 }
+
+/* =========================================================
+   ÁRVORE DE RUNAS ESTILO OP.GG
+   ========================================================= */
+.opgg-rune-board {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 18px;
+  padding: 14px 16px;
+  background: rgba(15, 18, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.opgg-tree-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 112px;
+}
+
+.opgg-tree-header {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.opgg-tree-header img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.opgg-tree-divider {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  align-self: stretch;
+}
+
+.opgg-tree-rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+}
+
+.opgg-rune-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.opgg-rune-node {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  filter: grayscale(100%) brightness(0.42);
+  opacity: 0.55;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.opgg-rune-node img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.opgg-rune-node.keystone {
+  width: 34px;
+  height: 34px;
+}
+
+.opgg-rune-node.active {
+  filter: none;
+  opacity: 1;
+  border-color: rgba(245, 200, 76, 0.65);
+  box-shadow: 0 0 10px rgba(245, 200, 76, 0.25);
+}
+
+.opgg-shard-node {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.opgg-shard-node.active {
+  color: var(--shard-color, #a855f7);
+  background: rgba(15, 23, 42, 0.9);
+  border-color: var(--shard-color, #a855f7);
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.28);
+}
+
+.opgg-tree-label {
+  margin-top: 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted, #94a3b8);
+  text-align: center;
+}
